@@ -1,5 +1,5 @@
 // Offline support: cache the planner so it opens without a connection.
-const CACHE = 'volley-planner-v2';
+const CACHE = 'volley-planner-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

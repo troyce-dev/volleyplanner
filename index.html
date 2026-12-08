@@ -556,7 +556,7 @@ const PQ=[
 {k:'level',q:'What level is this team?',o:['Varsity','JV','Freshman','Middle school','Club']},
 {k:'offense',q:'What offense do we run?',o:['5-1','6-2','4-2','Still deciding']},
 {k:'sr',q:'How many passers in serve receive?',o:['3 passers','4 passers','2 passers','Depends on the rotation']},
-{k:'defense',q:'What is our base defense?',o:['Perimeter (middle back deep)','Rotational','Middle up','Still deciding']},
+{k:'defense',q:'What is our base defense?',o:['Perimeter (middle back deep)','Rotational','Middle-middle (GMS)','Middle up','Still deciding']},
 {k:'blocking',q:'What blocking footwork do we teach?',o:['Swing block','Traditional shuffle and crossover','Mix by position']},
 {k:'cover',q:'What hitter coverage shape do we use?',o:['3-2','2-3','Still deciding']},
 {k:'tempo',q:'How fast is our offense?',o:['Fast to the pins','Medium tempo','High and safe']},
@@ -1094,7 +1094,7 @@ async function saveFile(blob,fn,msg){
 /* ---------- player handouts ---------- */
 const SLOTS=['LF','MF','RF','LB','MB','RB'];
 const SLOTN={LF:'Left front',MF:'Middle front',RF:'Right front',LB:'Left back',MB:'Middle back',RB:'Right back'};
-const DEFS=[['perimeter','Perimeter (middle back)'],['middle','Middle-middle (middle up)'],['rotational','Rotational']];
+const DEFS=[['perimeter','Perimeter (middle back)'],['middle','Middle-middle (GMS)'],['rotational','Rotational']];
 const SITS=[['base','Base'],['oh','Set to their outside'],['mid','Set to their middle'],['rs','Set to their right side']];
 const HIT={base:null,oh:8.2,mid:4.5,rs:0.8};
 const SRR=['S','OH1','L','OH2','MB','OPP'];
@@ -1115,14 +1115,19 @@ const HDEF={
    MB:'Play deep, about 2 feet off the end line, in the seam the block leaves. Deep shots and balls off the block are yours. Chase a tip only when you can play it up.',
    RB:'Play line when the ball is set to their outside: deep, on the sideline. Tips behind the block are yours. Dig cross-court when it is set to their right side.'}),
   notes:{base:'Front row at the net, ready to block. Back row at base. Move on the set and be stopped when the hitter contacts the ball.',oh:'Right front and middle block their outside hitter. Left front pulls off for the sharp angle. Back row stays on the perimeter.',mid:'Middle blocks; pins help when they can. Pins that do not block pull off to the 10-foot line.',rs:'Left front and middle block their right side. Right front pulls off for the sharp angle. Back row stays on the perimeter.'}},
- def_middle:{pos:{base:mk({LF:[1.5,.7],MF:[4.5,.7],RF:[7.5,.7],LB:[1,7.2],MB:[4.5,3.4],RB:[8,7.2]}),
-   oh:mk({RF:[7.9,.4],MF:[7,.4],LF:[1.4,3.4],LB:[1.2,7.4],MB:[6.4,2.8],RB:[8.3,7]}),
-   mid:mk({MF:[4.5,.4],LF:[1.4,3],RF:[7.6,3],LB:[1.2,7.2],MB:[4.5,3.4],RB:[7.8,7.2]}),
-   rs:mk({LF:[1.1,.4],MF:[2,.4],RF:[7.6,3.4],LB:[.7,7],MB:[2.6,2.8],RB:[7.8,7.4]})},
-  resp:Object.assign({},FRONT,{LB:'Deep left corner. Take the deep cross-court shot and balls off the block that go deep.',
-   MB:'Play up behind the block, around the 10-foot line. Every tip and roll shot is yours. Call "tip" early and play it high to target.',
-   RB:'Deep right corner. Start on the sideline; hard-driven line shots and deep balls are yours.'}),
-  notes:{base:'Middle back starts up, just behind the 10-foot line. Corners start deep.',oh:'Middle back slides behind the block for tips. Corners stay deep.',mid:'Middle back stays up in the middle behind the block.',rs:'Middle back slides behind the block for tips. Corners stay deep.'}},
+ def_middle:{gms:1,pos:{base:mk({LF:[1.5,.7],MF:[4.5,.7],RF:[7.5,.7],LB:[1.2,4.2],MB:[4.5,6],RB:[7.8,4.2]}),
+   oh:mk({RF:[7.9,.4],MF:[7,.4],LF:[3,3],LB:[1.2,4.2],MB:[4.5,6],RB:[7.8,4.2]}),
+   mid:mk({MF:[4.5,.4],LF:[3,3],RF:[6,3],LB:[1.2,4.2],MB:[4.5,6],RB:[7.8,4.2]}),
+   rs:mk({LF:[1.1,.4],MF:[2,.4],RF:[6,3],LB:[1.2,4.2],MB:[4.5,6],RB:[7.8,4.2]})},
+  resp:Object.assign({},FRONT,{LF:'Block their right side with the middle. When you are not blocking, pull off to 10 by 10: 10 feet off the net and 10 feet in from the left sideline. Tips and short shots are yours.',
+   RF:'Set the block on their outside hitter: take away the line and press over. When you are not blocking, pull off to 10 by 10: 10 feet off the net and 10 feet in from the right sideline. Tips and short shots are yours.',
+   LB:'Base is 2 by 2: two steps in from the left sideline and two steps back from the 10-foot line. Stay there or move from it based on what is set and what you see from the hitter.',
+   MB:'Middle-middle: halfway between the 10-foot line and the end line (about 20 feet off the net) and halfway between the sidelines. Stay there and turn to face the hitter. Most attacks land right here.',
+   RB:'Base is 2 by 2: two steps in from the right sideline and two steps back from the 10-foot line. If their outside hitter cannot hit 12 to 15 feet down the line, back up and stand an arm\'s length from the sideline.'}),
+  notes:{base:'Gold Medal Squared middle-middle. Middle back stands in the middle of the court, halfway between the 10-foot line and the end line. Wings start 2 by 2. Put your best defender where most balls go.',
+   oh:'Right front and middle block their outside hitter. Left front pulls off to 10 by 10 for tips. Middle back stays middle-middle and faces the hitter. Right back backs up to an arm\'s length from the sideline if the hitter cannot hit 12 to 15 feet down the line.',
+   mid:'Middle blocks. Pins that do not block pull off to 10 by 10 for tips. The back row stays at base and faces the hitter.',
+   rs:'Left front and middle block their right side. Right front pulls off to 10 by 10 for tips. Middle back stays middle-middle and faces the hitter. Left back adjusts the same way on the line.'}},
  def_rotational:{pos:{base:mk(BASE_PB),
    oh:mk({RF:[7.9,.4],MF:[7,.4],LF:[1.6,3.4],RB:[7.8,3],MB:[7.8,8.4],LB:[3.4,7.8]}),
    mid:mk({MF:[4.5,.4],LF:[1.4,3],RF:[7.6,3],LB:[1,6.2],MB:[4.5,8],RB:[8,6.2]}),
@@ -1174,8 +1179,9 @@ const HDEF={
   {sig:'flat',meaning:'D: back row, right side. Flat hand pointing to the deep right.'},
   {sig:'thumbdown',meaning:'Setter dump is on: hitters, cover the tip. Thumb down = the ball goes down on their side.'}]
 };
-const HV=k=>S.handouts[k]!=null?S.handouts[k]:HDEF[k];
-const hk=k=>{if(S.handouts[k]==null)S.handouts[k]=clone(HDEF[k]);return S.handouts[k]};
+const hMig=()=>{const m=S.handouts&&S.handouts.def_middle;if(m&&!m.gms)delete S.handouts.def_middle};
+const HV=k=>{hMig();return S.handouts[k]!=null?S.handouts[k]:HDEF[k]};
+const hk=k=>{hMig();if(S.handouts[k]==null)S.handouts[k]=clone(HDEF[k]);return S.handouts[k]};
 function dgPos(dg,write){
   if(dg==='lu')return luPos(ui.lrot,ui.lmode,write);
   if(dg==='def'){const o=write?hk('def_'+ui.hdef):HV('def_'+ui.hdef);return o.pos[ui.hsit]}
