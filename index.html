@@ -1,0 +1,1704 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f172a">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Volleyball Practice Planner</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+[hidden]{display:none!important}
+img{max-width:100%}
+/* Layout: a coach's practice sheet. Sticky scoreboard-style header with tabs, one working column, the plan as a clock-timed run sheet. */
+:root{
+  --bg:#f1f4f8; --surface:#ffffff; --ink:#12203a; --muted:#56637b; --line:#d7dee9;
+  --accent:#1c4fd6; --accent-ink:#ffffff; --soft:#e6ecfa; --hi:#f4b400; --hi-ink:#3a2c00;
+  --good:#17754b; --good-soft:#dff3e8; --warn:#a85a08; --warn-soft:#fbecd6; --bad:#b3261e; --bad-soft:#fbe3e0;
+  --display:"Barlow Condensed","Arial Narrow",Impact,sans-serif; --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:8px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0c1424; --surface:#151f36; --ink:#e7ecf6; --muted:#9ba8c0; --line:#2a3654;
+  --accent:#86a8ff; --accent-ink:#0c1424; --soft:#1e2b4b; --hi:#f6c544; --hi-ink:#2b2000;
+  --good:#58c794; --good-soft:#143326; --warn:#f0a65e; --warn-soft:#3a2a14; --bad:#ff8f80; --bad-soft:#3d1a17; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#0c1424; --surface:#151f36; --ink:#e7ecf6; --muted:#9ba8c0; --line:#2a3654;
+  --accent:#86a8ff; --accent-ink:#0c1424; --soft:#1e2b4b; --hi:#f6c544; --hi-ink:#2b2000;
+  --good:#58c794; --good-soft:#143326; --warn:#f0a65e; --warn-soft:#3a2a14; --bad:#ff8f80; --bad-soft:#3d1a17; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:.01em}
+h1{font-size:1.5rem} h2{font-size:1.6rem} h3{font-size:1.3rem}
+p{margin:0}
+a{color:var(--accent)}
+.wrap{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:3px solid var(--hi)}
+.top-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-block:12px 6px}
+.top-row .team{color:var(--muted);font-size:.9rem;min-width:0;flex:1}
+.sync{font-size:.78rem;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:1px 9px;white-space:nowrap}
+.sync.warn{color:var(--warn);border-color:var(--warn)}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{font:600 1.05rem var(--display);letter-spacing:.05em;text-transform:uppercase;text-decoration:none;color:var(--muted);padding:8px 12px;border-bottom:3px solid transparent;white-space:nowrap;margin-bottom:-3px}
+nav.tabs a.on{color:var(--ink);border-color:var(--accent)}
+main{padding-block:20px 60px;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card.call{border-color:var(--accent);background:var(--soft)}
+.eyebrow{font:600 .8rem var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spread{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:6px;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:500;font-size:.9rem;min-width:0}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0;max-width:100%}
+textarea{min-height:70px;resize:vertical;width:100%}
+button,label.btn{font:600 .92rem var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}
+label.btn{display:inline-block}label.btn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.big{font:600 1.15rem var(--display);letter-spacing:.06em;text-transform:uppercase;padding:10px 20px}
+button.ghost{border-color:transparent;background:none;color:var(--accent);padding:7px 6px}
+button.sm{font-size:.82rem;padding:4px 9px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:99px;font-weight:500;padding:5px 12px;font-size:.88rem}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip.on.g{background:var(--good-soft);color:var(--good);border-color:var(--good)}
+.chip.on.w{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)}
+.chip.on.b{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.tag{display:inline-block;font:600 .78rem var(--display);letter-spacing:.08em;text-transform:uppercase;border-radius:4px;padding:2px 7px;background:var(--soft);color:var(--accent);white-space:nowrap}
+.tag.hi{background:var(--hi);color:var(--hi-ink)} .tag.g{background:var(--good-soft);color:var(--good)} .tag.w{background:var(--warn-soft);color:var(--warn)} .tag.b{background:var(--bad-soft);color:var(--bad)} .tag.n{background:var(--bg);color:var(--muted)}
+.daybar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.daybar h2{flex:1;min-width:200px}
+.q{display:flex;flex-direction:column;gap:6px}
+.q>b{font-weight:600}
+ol.plan{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.blk{display:grid;grid-template-columns:74px 1fr;gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.blk:first-child{border-top:0;padding-top:4px}
+.blk-time{font-family:var(--display);font-variant-numeric:tabular-nums;text-align:right;border-right:3px solid var(--accent);padding-right:10px;display:flex;flex-direction:column}
+.blk-time b{font-size:1.5rem;font-weight:600;line-height:1}
+.blk-time span{color:var(--muted);font-size:1rem}
+.blk[data-blk]{border-radius:6px}
+.blk[data-blk]:focus{outline:2px solid var(--accent);outline-offset:4px}
+.replace{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:.88rem}
+.replace select{max-width:100%;min-width:0;flex:1}
+.hint{font-size:.86rem;color:var(--muted);background:var(--soft);border-radius:6px;padding:6px 10px}
+.hint kbd{font:600 .8rem var(--body);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--surface);color:var(--ink)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){ .hgrid{grid-template-columns:minmax(0,1fr)} }
+svg.court{width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:8px;border:1px solid var(--line);display:block}
+.hslot{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.hslot:first-child{border-top:0;padding-top:0}
+.hslot textarea{min-height:64px}
+svg.hand{width:40px;height:50px;flex:none}
+.sigrow{padding:6px 0;border-top:1px solid var(--line)}
+textarea.cell{width:100%;min-height:0;field-sizing:content;resize:vertical;font:inherit;line-height:1.35}
+.lgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.netbar{background:var(--ink);color:var(--bg);border-radius:4px;text-align:center;font:600 .72rem var(--display);letter-spacing:.2em;padding:2px 0}
+.lcell{min-height:100px;border:2px dashed var(--line);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:8px;background:var(--bg);min-width:0}
+.lcell.front{background:var(--surface)}
+.lcell.lib{min-height:0;flex:1;min-width:200px;max-width:340px}
+.lcell.hot,.rdrop.hot,.chipwrap.hot{border-color:var(--accent);background:var(--soft)}
+.lz{font:700 1.5rem var(--display);line-height:1}
+.lr{font:600 .76rem var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:right}
+.pchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:5px 4px 5px 12px;font-weight:500;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;max-width:100%;min-width:0}
+.pchip .pn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pchip b{font-variant-numeric:tabular-nums;color:var(--accent)}
+.pchip.sel{outline:3px solid var(--hi);outline-offset:1px}
+.pchip .x{border:0;background:none;padding:0 6px;font-size:1.05rem;line-height:1;color:var(--muted)}
+.lcell .pchip{align-self:flex-start}
+.chipwrap{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;padding:6px;border:2px dashed transparent;border-radius:8px}
+.rdrop{border:2px dashed var(--line);border-radius:8px;padding:16px;text-align:center;color:var(--muted)}
+.sdrop{padding:28px 16px}.sdrop b{color:var(--ink);font:600 1.15rem var(--display);letter-spacing:.02em}
+body.filedrag::after{content:"Drop your schedule to add it";position:fixed;inset:12px;z-index:40;display:grid;place-items:center;border:3px dashed var(--accent);border-radius:12px;background:color-mix(in srgb,var(--bg) 85%,transparent);color:var(--accent);font:700 1.6rem var(--display);pointer-events:none}
+.linklike{color:var(--accent);text-decoration:underline;cursor:pointer}
+.dragghost{position:fixed;z-index:30;pointer-events:none;transform:translate(-50%,-50%);box-shadow:0 8px 20px rgba(0,0,0,.28)}
+@media (max-width:520px){ .lcell{min-height:84px;padding:6px} .lr{font-size:.66rem} }
+.blk-body{display:flex;flex-direction:column;gap:8px;min-width:0}
+.blk-head{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.why{font-size:.9rem;color:var(--muted)}
+.pi b{font:600 .8rem var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block}
+.note{background:var(--warn-soft);color:var(--warn);border-radius:6px;padding:6px 10px;font-size:.9rem;font-weight:500}
+details summary{cursor:pointer;font-weight:600;color:var(--accent)}
+details ol{margin:8px 0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.acts .sep{flex:1}
+.banned h3{text-decoration:line-through;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font:600 .8rem var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.scroll{overflow-x:auto}
+.bar{display:grid;grid-template-columns:150px 1fr 60px;gap:10px;align-items:center;font-size:.9rem}
+.bar i{display:block;height:12px;border-radius:3px;background:var(--accent);min-width:2px}
+.bar span:last-child{font-variant-numeric:tabular-nums;text-align:right;color:var(--muted)}
+.stat{font:600 2rem var(--display);line-height:1}
+.drill{border-top:1px solid var(--line);padding:14px 0;display:flex;flex-direction:column;gap:8px}
+.drill:first-child{border-top:0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-weight:500;z-index:20;max-width:90vw}
+.cal-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cal-head h3{flex:1;min-width:140px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;min-width:0}
+.cal-dow{font:600 .78rem var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:center;padding:2px 0}
+.cal-cell{display:flex;flex-direction:column;align-items:stretch;gap:3px;text-align:left;min-height:104px;padding:5px;border-radius:6px;font-weight:400;background:var(--bg);min-width:0;overflow:hidden}
+.cal-cell.sel{outline:3px solid var(--hi);outline-offset:1px}
+.cal-n{font:600 .95rem var(--display);font-variant-numeric:tabular-nums;align-self:flex-start;padding:0 5px;border-radius:99px}
+.cal-cell.today .cal-n{background:var(--ink);color:var(--bg)}
+.cal-pill{font:600 .72rem var(--display);letter-spacing:.06em;text-transform:uppercase;border-radius:3px;padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-pill .s{display:none}
+.cal-t{font-size:.74rem;line-height:1.25;color:var(--muted);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.t-practice,.t-tryout{background:var(--surface)}
+.t-practice .cal-pill{background:var(--soft);color:var(--accent)}
+.t-practice.done .cal-pill{background:var(--good-soft);color:var(--good)}
+.t-tryout .cal-pill{background:var(--hi);color:var(--hi-ink)}
+.t-game{background:var(--accent);border-color:var(--accent)}
+.t-game .cal-pill{background:var(--accent-ink);color:var(--accent)}
+.t-game .cal-n,.t-game .cal-t{color:var(--accent-ink)}
+.t-off .cal-pill{background:var(--line);color:var(--muted)}
+.t-none{opacity:.7}
+.topic{display:flex;gap:8px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)}
+.topic:first-child{border-top:0}
+.topic .x{flex:1;min-width:0}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);align-items:center}
+@media (max-width:640px){ .cal-cell{min-height:54px;padding:3px} .cal-t{display:none} .cal-pill .l{display:none} .cal-pill .s{display:inline} .cal{gap:3px} }
+@media (max-width:520px){ .blk{grid-template-columns:54px 1fr;gap:10px} .blk-time b{font-size:1.2rem} .bar{grid-template-columns:104px 1fr 48px} }
+@media (prefers-reduced-motion:no-preference){ button{transition:border-color .12s} }
+</style>
+
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="top-row"><h1>Practice Planner</h1><span class="team" id="teamname"></span><span class="sync" id="sync">Connecting…</span></div>
+  <nav class="tabs" id="tabs">
+    <a href="#calendar">Calendar</a><a href="#today">Day plan</a><a href="#schedule">Schedule</a><a href="#drills">Drills</a><a href="#systems">Systems</a><a href="#lineup">Lineup</a><a href="#handouts">Handouts</a><a href="#program">Program</a><a href="#season">Season</a>
+  </nav>
+</div></header>
+<div class="wrap"><main id="view"></main></div>
+<div id="toast" hidden></div>
+
+<script>
+(function(){
+'use strict';
+const $=(s,r)=>(r||document).querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{const a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2],12)};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const fmt=(s,o)=>pd(s).toLocaleDateString('en-US',o||{weekday:'long',month:'short',day:'numeric'});
+const fmtS=s=>fmt(s,{weekday:'short',month:'short',day:'numeric'});
+const TODAY=iso(new Date());
+const hash01=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return ((h>>>0)%1000)/1000};
+
+/* ---------- reference data ---------- */
+const FOCUS={pass:'Serve receive',serve:'Serving',set:'Setting & connection',attack:'Attacking',block:'Blocking',dig:'Defense',cover:'Hitter coverage',trans:'Transition & free ball',oos:'Out of system',comm:'Communication & energy',sys:'Team play (6v6)',warm:'Warm-up'};
+const FKEYS=['pass','serve','set','attack','block','dig','cover','trans','oos','comm'];
+// c: focus areas (first is primary) · m: minutes · g: game-likeness 1-3 · i: intensity 1-3 · p: players needed
+const LIB=[
+{id:'pepper3',n:'Three-Person Pepper Over the Net',c:['warm','dig','set'],m:8,g:2,i:1,p:3,
+ w:'Warm up with the ball at real game angles instead of partner pepper, where the ball just goes back where it came from.',
+ u:'Platform angle to a target, hand contact, and moving before the ball arrives.',
+ h:['Groups of three: two on one side of the net, one on the other (or 2 v 2).','Dig, set, controlled swing over the net. The hitter follows the ball and ducks under to the other side.','Count consecutive three-contact rallies.'],
+ s:'Beat your group\'s best rally count from yesterday.',q:'3 person pepper over the net volleyball drill'},
+{id:'shortcourt',n:'Short Court 3v3',c:['warm','comm','set'],m:8,g:3,i:1,p:6,
+ w:'Get touches and reads right away in a small game, so the warm-up is already volleyball.',
+ u:'Reading the hitter, soft hands, calling the ball, tip and roll-shot control.',
+ h:['Play 3 v 3 inside the 10-foot lines. Tips and roll shots only.','Rally scoring to 5. Winners stay, a new three runs on with a served or tossed ball.','Require three contacts once players are warm.'],
+ s:'Most wins in the time block.',q:'short court 3v3 volleyball warm up game'},
+{id:'queens',n:'Queen of the Court (Triples)',c:['warm','comm','dig','attack'],m:10,g:3,i:2,p:9,
+ w:'High-energy competitive start that gives every player serve, pass, set, hit and dig contacts in a few minutes.',
+ u:'All-around ball control, serving in to start a rally, competing for every point.',
+ h:['Teams of three. One side is the queen side.','Challengers serve. Win the rally and you run under to the queen side; lose and you go to the back of the line.','Only the queen side scores points.'],
+ s:'First team to 7 points on the queen side.',q:'queen of the court volleyball drill triples'},
+{id:'dynamic',n:'Dynamic Warm-Up & Arm Care',c:['warm'],m:5,g:1,i:1,p:1,
+ w:'Raise body temperature and prepare shoulders, hips and ankles. Kept short so ball contacts start early.',
+ u:'Injury prevention and readiness to jump and swing.',
+ h:['Two lengths each: jog, shuffle, carioca, lunges with reach, high knees.','Band or partner shoulder work: external rotation, pull-aparts.','Finish with three approach jumps.'],
+ s:'Done in five minutes, then straight to a ball.',q:'volleyball dynamic warm up and arm care routine'},
+{id:'servepass3',n:'Serve & Pass Triples (graded 0–3)',c:['pass','serve'],m:12,g:3,i:1,p:8,
+ w:'The serve and the first contact decide most rallies. Passing a live serve with a number on every pass makes it measurable.',
+ u:'Serve receive accuracy, seam communication, and serving tough to a spot.',
+ h:['Three passers in your serve receive shape, a target or setter at the net, servers on the other end line.','A manager or coach grades every pass 0 to 3 and calls the number out loud.','Passers rotate out after five serves. Servers call their zone before serving.','Track each passer\'s average on a whiteboard.'],
+ s:'Team passing average of 2.0 or better. Servers no more than one error in ten.',q:'serve receive passing drill graded 3 point scale volleyball'},
+{id:'svp',n:'Servers vs. Passers',c:['pass','serve'],m:12,g:3,i:2,p:8,
+ w:'Turns serve receive into a game with a winner, so both the servers and the passers feel match pressure.',
+ u:'Passing under pressure, aggressive serving with control, competing every rep.',
+ h:['Split into a serving team and a passing team of three or four passers plus a target.','Passers score on a 2 or 3 pass and on a service error. Servers score on an ace or a 0 or 1 pass.','Play to 15, then switch roles.'],
+ s:'Win the game to 15. Losing group shags.',q:'servers vs passers volleyball drill'},
+{id:'zones',n:'Zone Serving Under Pressure',c:['serve'],m:8,g:2,i:1,p:4,
+ w:'A tough serve to a chosen spot takes the other team out of system. This trains the spot and the nerve together.',
+ u:'Serving accuracy to zones, a repeatable routine, fewer unforced service errors.',
+ h:['Coach or teammate calls a zone (1, 5, 6 or short) before each serve.','Hit the zone: plus 1. In but wrong zone: 0. Error: minus 1.','Split into two teams serving from opposite ends and race.'],
+ s:'First team to plus 10.',q:'volleyball serving zones accuracy drill plus minus'},
+{id:'srinstall',n:'Serve Receive Rotations: Walk-Through to Live',c:['pass','sys'],m:15,g:2,i:1,p:6,install:1,
+ w:'Every player has to know where to stand, who passes, and whose seam it is in all six rotations before it can hold up in a match.',
+ u:'Legal alignment, passer and seam responsibilities, the setter\'s release path.',
+ h:['Line up rotation 1. Check overlaps and name the passers and the seams out loud.','Serve three live balls and play out the first attack.','Rotate and repeat through all six. Come back to any rotation that looked unsure.'],
+ s:'Sideout two of three serves before rotating.',q:'volleyball serve receive rotations 5-1 explained'},
+{id:'sideout',n:'First-Ball Sideout',c:['pass','attack','set','sys'],m:12,g:3,i:2,p:10,
+ w:'Siding out on the first swing is the most reliable way to win sets. This puts a number on it by rotation.',
+ u:'Pass-set-hit connection off a live serve, first-ball kill rate, hitter shot choice.',
+ h:['Six in serve receive against servers and at least a block and back-row defenders.','Only first-ball kills count. Play each rally out but score the first swing.','Earn three sideouts in five serves to rotate.'],
+ s:'Sideout 60% or better in every rotation.',q:'volleyball sideout drill first ball kill serve receive offense'},
+{id:'psh',n:'Pass–Set–Hit Triangle',c:['set','attack','pass'],m:10,g:2,i:2,p:6,
+ w:'Setters need reps off real passes and hitters need reps off real sets. This gives both a high volume of each.',
+ u:'Set location and tempo, hitter timing with the setter, passing to target.',
+ h:['A server or coach sends a ball over the net to a passer.','Setter sets the called set. The passer or a waiting hitter attacks.','Hitter shags and becomes the next passer. Run two groups if you have two setters.'],
+ s:'Count hittable sets out of ten for the setter, kills or in-play swings for hitters.',q:'pass set hit drill volleyball setter hitter connection'},
+{id:'offinstall',n:'Offense Install: Set Names, Tempo, Routes',c:['attack','set','sys'],m:15,g:2,i:1,p:6,install:1,
+ w:'Hitters and setters need one shared language for sets and timing before the offense can speed up.',
+ u:'Set names and hand signals, approach timing for each set, hitter routes.',
+ h:['Walk each set: where the ball goes, when the hitter leaves.','Run it off a toss to the setter, one hitter at a time.','Run it off a live pass. Finish with the setter choosing between two hitters.'],
+ s:'Each hitter gets three good connections on each set before moving on.',q:'volleyball offense set names tempo hitter timing'},
+{id:'oosset',n:'Out-of-System Setting',c:['oos','set'],m:10,g:2,i:1,p:6,
+ w:'A large share of rallies are out of system. The team that turns a bad pass into a good swing wins those points.',
+ u:'Non-setters delivering a high hittable ball, calling who sets, hitters swinging smart on a tough set.',
+ h:['Coach sends a ball off the net to the 10 to 15 foot area.','The assigned non-setter calls it and bump sets or hand sets high to a pin.','Hitter attacks deep corners or high hands. Rotate through all non-setters.'],
+ s:'One point for a hittable set plus a swing kept in play. Race to 15 as a team.',q:'out of system setting drill volleyball bump set'},
+{id:'hitblock',n:'Hitters vs. Block',c:['attack','block'],m:12,g:3,i:2,p:8,
+ w:'Hitters need to see hands, and blockers need to see real arms. Both sides train against live decisions.',
+ u:'Hitting around and off the block, closing the double block, pressing over the net.',
+ h:['Live setter and pin hitters on one side. Two or three blockers and back-row defenders on the other.','Coach tosses to the setter, who sets either pin.','Hitters score on a kill or tool. The block side scores on a stuff or a controlled dig.','Switch sides after the game.'],
+ s:'First side to 10.',q:'hitters vs blockers volleyball drill live'},
+{id:'highball',n:'High-Ball Hitting vs. Full Defense',c:['attack','oos'],m:10,g:3,i:2,p:9,
+ w:'When the pass is off, the outside gets a high ball against a set block. Scoring or staying alive there is a match skill.',
+ u:'Shot selection, using the block, keeping the ball in play on a bad set.',
+ h:['Coach tosses a high ball to the left or right pin against six defenders.','Hitter gets one swing. Play the rally out.','Kill: 2 points. Ball kept in play that the defense cannot attack: 1. Error: minus 1.'],
+ s:'Each hitter plays to 5.',q:'high ball hitting drill volleyball shot selection against block'},
+{id:'blocktrans',n:'Block–Transition–Attack',c:['trans','attack','block'],m:10,g:2,i:3,p:6,
+ w:'Front-row players have to block, get off the net and be available to hit. This links the three.',
+ u:'Landing and turning off the net, transition footwork, being ready to swing after a block.',
+ h:['Hitter starts at the net and blocks a live or tossed attack.','On landing, the hitter transitions off the net while a ball is sent to a digger.','Dig, set, swing. Three in a row, then the next hitter.'],
+ s:'Count kills out of three per turn.',q:'block transition attack drill volleyball'},
+{id:'blockfeet',n:'Block Footwork to Live Hitters',c:['block'],m:10,g:2,i:2,p:6,install:1,
+ w:'Blockers need footwork that gets them to the pin on time and square, in the pattern our program teaches.',
+ u:'Footwork to the pin, closing with the outside blocker, hands over the net.',
+ h:['Blockers start in base. Without a ball, move on the coach\'s signal using our footwork and close the double.','Add a setter and hitters: blockers read the set and go.','Finish live with the hitter trying to score.'],
+ s:'Blockers win the rep by touching or stuffing the ball. Three wins to rotate.',q:'volleyball swing blocking footwork drill'},
+{id:'blockeyes',n:'Blocker Eye Work',c:['block'],m:8,g:2,i:1,p:7,
+ w:'Blockers who watch the ball arrive late. Eye sequence (ball, setter, ball, hitter) gets them there early.',
+ u:'Reading the setter, picking up the hitter\'s approach, staying disciplined on off sets.',
+ h:['Live pass and set on one side, three blockers on the other.','Blockers say what they see out loud: "pass, setter, set, hitter".','Setter mixes sets and dumps. Blockers react only to what they read.'],
+ s:'One point for each correct read with a two-person block formed.',q:'volleyball blocking eye sequence ball setter ball hitter'},
+{id:'digarms',n:'Hitters vs. Diggers',c:['dig'],m:10,g:3,i:2,p:7,
+ w:'Defenders learn to read by seeing real hitters off real sets, not a coach on a box.',
+ u:'Reading the hitter\'s shoulder and arm, stopping before contact, digging high to the middle of the court.',
+ h:['Hitters attack from the pins off a live set.','Three back-row defenders start in base and move to their read position.','A dig that could be set counts for the defense. A kill counts for the hitters.'],
+ s:'Diggers to 10 before hitters to 10.',q:'volleyball digging drill live hitters read defense'},
+{id:'servdef',n:'Serve & Base Defense',c:['dig','serve','block','sys'],m:10,g:2,i:1,p:9,install:1,
+ w:'After our serve, all six need to be in base and ready before the other side passes.',
+ u:'Getting from the serve to base positions, blocker start spots, calling the setter and hitters.',
+ h:['Six on the serving side. Serve, then everyone gets to base.','The other side passes, sets and attacks live.','Freeze now and then to check positions. Rotate servers.'],
+ s:'Defense wins the rep with a controlled dig or a block touch.',q:'volleyball base defense positions after serve'},
+{id:'definstall',n:'Read Defense: Base to Adjust',c:['dig','sys','block'],m:15,g:2,i:1,p:6,install:1,
+ w:'Everyone needs to know where they go when the ball is set outside, middle and right side, and why.',
+ u:'Defensive positioning for each attack, block and back-row relationship, who takes tips.',
+ h:['Six in base. Coach on the other side tosses to a setter who sets a pin or the middle.','Players move to their adjusted spots. Freeze and check before the hitter swings.','Go live: the hitter attacks and the defense plays it out to a transition swing.'],
+ s:'Three clean digs to target from each attack zone.',q:'volleyball perimeter defense positions explained read defense'},
+{id:'pursuit',n:'Run-Through & Pursuit',c:['dig','comm'],m:8,g:2,i:3,p:4,
+ w:'Builds the habit that no ball hits the floor without two players going for it.',
+ u:'Relentless pursuit, run-through platform control, the second player helping.',
+ h:['Coach sends balls off the court or short in front of the defense.','Nearest player pursues, a second player follows to play it back, a third sends it over.','Keep it fast. Three balls per group.'],
+ s:'Groups earn a point for each ball returned over the net. Race to 8.',q:'volleyball pursuit drill run through defense'},
+{id:'deep3',n:'Deep-Court Triples',c:['dig','attack','comm','oos'],m:10,g:3,i:2,p:6,
+ w:'Back-row-only triples creates long rallies with lots of reads, digs and smart swings from behind the line.',
+ u:'Floor defense, back-row attacking, communication in open space.',
+ h:['3 v 3. All attacks must come from behind the 10-foot line.','Start each rally with a serve. Rally scoring to 7.','Winners stay, or play a short round robin.'],
+ s:'Most games won.',q:'back row triples volleyball drill deep court'},
+{id:'tipcover',n:'Tip & Roll-Shot Defense',c:['dig','cover'],m:8,g:2,i:2,p:8,
+ w:'Off-speed shots score when nobody owns them. This sets who takes tips and gets them up.',
+ u:'Tip responsibility, reading a slow arm, turning a tip into an attack.',
+ h:['Six on defense. Hitters across the net tip or roll about two of every three swings.','The player with tip responsibility calls it and plays it to target.','Defense transitions and attacks. Play the rally out.'],
+ s:'Defense scores when a tip is dug and converted. First to 8.',q:'volleyball tip coverage defense drill'},
+{id:'hitcover',n:'Hitter Coverage vs. Live Block',c:['cover'],m:10,g:2,i:2,p:8,install:1,
+ w:'When our hitter gets blocked, coverage gives us a second swing instead of giving up a point.',
+ u:'Getting low and close around the hitter, covering in our shape, resetting to attack again.',
+ h:['Six on offense. Two or three blockers on the other side (or a coach with a blocking board).','Set the hitter. Everyone else collapses into coverage before contact.','Ball comes back off the block. Cover it, reset, attack again.'],
+ s:'A point only counts when a covered ball is converted. Play to 6 per rotation.',q:'volleyball hitter coverage drill blocked ball'},
+{id:'freeball',n:'Free Ball & Down Ball Transition',c:['trans','sys'],m:10,g:2,i:2,p:9,install:1,
+ w:'A free ball is a gift. We should move to our spots early and score on it nearly every time.',
+ u:'Calling "free" or "down" early, moving from base to offense, a perfect first contact.',
+ h:['Six on one side in base defense. Coach sends a free ball or a down ball.','Team calls it, moves and runs the offense against defenders.','Three in a row, then rotate. Alternate free balls and down balls.'],
+ s:'Convert four of five free balls to rotate.',q:'volleyball free ball transition drill'},
+{id:'wash',n:'Wash Drill (Serve + Free Ball)',c:['sys','trans','pass'],m:15,g:3,i:3,p:12,
+ w:'To score, a team has to win two rallies in a row. It rewards finishing and punishes giving a point straight back.',
+ u:'Stringing points together, transition offense, focus after winning a rally.',
+ h:['6 v 6. Rally one starts with a serve.','The coach immediately sends a free ball to the team that received serve.','Win both rallies for a big point. Split them and it is a wash.','Rotate on a big point.'],
+ s:'First to 4 big points, or get through all six rotations.',q:'volleyball wash drill 6 on 6'},
+{id:'rotrace',n:'Rotation Race',c:['sys','pass'],m:15,g:3,i:2,p:12,
+ w:'Exposes the rotation that gets stuck and then gives it the most reps until it holds.',
+ u:'Sideout percentage by rotation, composure when stuck, serving to keep the other side stuck.',
+ h:['Both teams start in rotation 1, one team receiving.','A team must sideout two of three serves to rotate.','Teams trade serving and receiving. First through all six rotations wins.'],
+ s:'First team back to rotation 1.',q:'volleyball rotation race sideout drill 6v6'},
+{id:'bonus',n:'Bonus-Point Scrimmage',c:['sys'],m:15,g:3,i:2,p:12,
+ w:'Regular 6v6 with extra points for today\'s focus, so the skill we trained shows up in real play.',
+ u:'Carrying the day\'s focus into game play, competing under normal rules.',
+ h:['Play 6 v 6 with a served ball and normal rotation.','Today\'s focus is worth plus 2: for example a stuff block, a converted cover, an ace, or a first-ball kill.','Play games to 15. Change the bonus between games if you like.'],
+ s:'Best of three games to 15.',q:'volleyball bonus point scrimmage drill 6v6'},
+{id:'oos6',n:'Out-of-System 6v6',c:['oos','sys','comm'],m:12,g:3,i:2,p:12,
+ w:'Trains the ugly rallies on purpose so the team has a plan when the pass is bad or the setter digs.',
+ u:'Who sets the second ball, a high hittable set, a smart swing, coverage on a tight block.',
+ h:['6 v 6. The coach starts every rally with a bad ball: to the setter, tight to the net, or off the court.','The team runs its out-of-system rules and plays the rally out.','Alternate sides. Rally scoring.'],
+ s:'Games to 10. An unforced hitting error on an out-of-system swing costs 2.',q:'out of system 6v6 volleyball drill'},
+{id:'scramble',n:'Continuous Scramble 6v6',c:['trans','comm','dig'],m:10,g:3,i:3,p:12,
+ w:'Back-to-back rallies with no rest build conditioning inside the game and force constant talk.',
+ u:'Transition speed, communication when tired, effort on every ball.',
+ h:['6 v 6. As soon as a rally ends, the coach sends a new ball to the team that lost it.','A team must win three rallies in a row to score a point.','Rotate after each point.'],
+ s:'First to 3 points.',q:'volleyball continuous rally scramble drill 6v6'},
+{id:'endgame',n:'End-Game Situations (20–20)',c:['sys','comm','serve'],m:10,g:3,i:2,p:12,
+ w:'Sets are decided after 20. Practicing there makes the end of a set feel familiar.',
+ u:'Serving and siding out under pressure, timeout and substitution plans, staying composed.',
+ h:['Start each mini-set at 20–20, or put one team down 22–24.','Normal rules and a served ball. Use real subs and one timeout.','Play five mini-sets. Change the starting rotation each time.'],
+ s:'Win three of five mini-sets.',q:'volleyball end game situation scrimmage 20-20'},
+{id:'scout',n:'Scout Team: Opponent Looks',c:['sys','block','dig'],m:15,g:3,i:1,p:10,pre:1,
+ w:'Seeing the next opponent\'s best hitter, favorite sets and serving zones the day before makes them familiar on match day.',
+ u:'Blocking assignments, defensive adjustments, serve receive against their servers.',
+ h:['The B side runs the opponent\'s tendencies: their go-to hitter, their sets, their serving spots.','The A side runs the game plan against it.','Stop only to reset an alignment. Keep the volume low and the quality high.'],
+ s:'A side needs to win 8 of 12 rallies.',q:'volleyball scout team practice opponent tendencies'},
+{id:'sowalk',n:'Serve & Sideout Tune-Up',c:['pass','serve','sys'],m:12,g:3,i:1,p:10,pre:1,
+ w:'A light, confident pass through all six rotations the day before a match.',
+ u:'Serve receive rhythm, first-ball offense, serving targets for the match.',
+ h:['Starting six in rotation 1. Receive three serves.','Sideout two of three to rotate.','Servers hit the zones in tomorrow\'s game plan.'],
+ s:'Through all six rotations with no rotation needing more than five serves.',q:'volleyball pre match practice serve receive rotations'},
+{id:'t_checkin',tryout:1,n:'Tryout Check-In & Athletic Testing',c:['warm','comm'],m:15,g:1,i:2,p:1,
+ w:'Gives every player a fair, recorded baseline before the ball comes out, and lets coaches learn names and numbers.',
+ u:'An objective record of standing reach, approach jump and quickness to use beside the skill evaluations.',
+ h:['Assign tryout numbers. Collect forms.','Measure standing reach and the best of three approach jumps.','Run a timed shuttle (5-10-5) or baseline-to-net sprint.','Record everything on the evaluation sheet.'],
+ s:'Results go on the evaluation sheet. No winner.',q:'volleyball tryout athletic testing approach jump'},
+{id:'t_pass',tryout:1,n:'Passing Evaluation: Live Serves Graded 0–3',c:['pass'],m:25,g:3,i:1,p:6,
+ w:'Serve receive decides who can play. Grading live serves gives a number for every player.',
+ u:'Seeing who can pass a tough serve to target from zones 1, 6 and 5, and who calls the seams.',
+ h:['Three passers receive, a target stands at the setter spot, coaches or strong servers serve.','Grade every pass 0 to 3 out loud and write it down by tryout number.','Each player gets at least 10 serves, float and topspin if you have both.','Rotate passers through left, middle and right.'],
+ s:'Each player\'s passing average goes on the sheet.',q:'volleyball tryout passing evaluation serve receive grading'},
+{id:'t_serve',tryout:1,n:'Serving Evaluation: Zones & Consistency',c:['serve'],m:20,g:2,i:1,p:4,
+ w:'Shows who can get the serve in under pressure and who can hit a called zone.',
+ u:'Serve consistency, a repeatable routine, aim, and toughness of the serve.',
+ h:['Each player serves 10 balls. Coach calls a zone before each serve.','Zone hit +2, in but wrong zone +1, error 0.','Finish with three "match point" serves while everyone watches.'],
+ s:'Each player\'s total out of 20 goes on the sheet.',q:'volleyball tryout serving evaluation zones'},
+{id:'t_set',tryout:1,n:'Setting Evaluation: Location & Decisions',c:['set'],m:20,g:2,i:1,p:6,
+ w:'Finds the setters and shows which other players can deliver a hittable hand set or bump set.',
+ u:'Footwork to the ball, set location to the pins, and choosing the right hitter.',
+ h:['Setting candidates take balls from a coach toss, then from live passes.','Sets go to outside and right-side targets. Grade each set hittable or not.','Every non-setter takes 5 out-of-system balls off the net and sets high to the pin.'],
+ s:'Hittable sets out of 10 for each player.',q:'volleyball tryout setter evaluation drill'},
+{id:'t_hit',tryout:1,n:'Hitting Evaluation by Position',c:['attack'],m:25,g:3,i:2,p:8,
+ w:'Shows each attacker against a live block and defense, which is what they face in a match.',
+ u:'Approach, arm swing, shot range, and decisions when the set is off.',
+ h:['Group players by position: outsides, middles, right sides.','A live setter sets each group off a tossed or passed ball.','A two-person block and back-row diggers play every swing out.','Mix in high balls from out of system.'],
+ s:'Grade each swing kill, in play or error, by tryout number.',q:'volleyball tryout hitting evaluation by position'},
+{id:'t_def',tryout:1,n:'Defense & Pursuit Evaluation',c:['dig'],m:20,g:3,i:3,p:6,
+ w:'Shows who reads the hitter, gets to the ball, and keeps playing it when it is not easy.',
+ u:'Reading, stopping before contact, controlled digs, and effort on balls off the court.',
+ h:['Coach or hitters attack from a box or a live set into three defenders.','Mix hard-driven balls, tips and balls off the court.','Grade each dig: playable, touched, or missed.'],
+ s:'Playable digs out of 10 for each player.',q:'volleyball tryout defense digging evaluation'},
+{id:'t_scrim',tryout:1,n:'Evaluation Scrimmage: Rotating Lineups',c:['sys','comm'],m:40,g:3,i:2,p:12,
+ w:'The final read: who makes the team better when the game is live and the score counts.',
+ u:'Seeing players in different lineups, how they talk, and how they compete when tired.',
+ h:['Set lineups so every player plays with different teammates each game.','Play rally-score games to 15 with a served ball.','Change lineups every game. Coaches watch from different spots and take notes by tryout number.'],
+ s:'Track wins for each player across all games.',q:'volleyball tryout scrimmage evaluation rotating lineups'},
+{id:'closer',n:'Pressure Serving Closer',c:['serve'],m:5,g:2,i:1,p:4,closer:1,
+ w:'Ends practice with one serve that matters, like the serve at 24–23.',
+ u:'Routine and nerve at the service line, team accountability.',
+ h:['Every player gets one serve to a zone the coach calls.','The team needs a target number in, for example 10 of 12.','Miss the target and everyone goes again.'],
+ s:'Hit the team number and practice is over.',q:'volleyball pressure serving drill end of practice'}
+];
+const INSTALLS=[
+{id:'sr_form',g:'Serve receive',n:'Serve receive formations, rotations 1–6',f:'pass',d:'srinstall'},
+{id:'def_base',g:'Defense',n:'Base defense and serving-team alignment',f:'dig',d:'servdef'},
+{id:'off_sets',g:'Offense',n:'Set names, tempos and hitter routes',f:'attack',d:'offinstall'},
+{id:'srv',g:'Serving',n:'Serving zones, signals and routines',f:'serve',d:'zones'},
+{id:'sr_seams',g:'Serve receive',n:'Passer seams, short and deep serve responsibilities',f:'pass',d:'servepass3'},
+{id:'def_read',g:'Defense',n:'Read defense vs. outside, middle and right-side attacks',f:'dig',d:'definstall'},
+{id:'cov',g:'Block coverage',n:'Hitter coverage on every set',f:'cover',d:'hitcover'},
+{id:'blk_feet',g:'Blocking',n:'Blocking footwork and eye sequence',f:'block',d:'blockfeet'},
+{id:'fb',g:'Transition',n:'Free ball and down ball formations',f:'trans',d:'freeball'},
+{id:'oos',g:'Offense',n:'Out-of-system rules: who sets, where it goes',f:'oos',d:'oosset'},
+{id:'blk_scheme',g:'Blocking',n:'Blocking scheme: start spots, assignments, closing the double',f:'block',d:'hitblock'},
+{id:'trans',g:'Transition',n:'Block-to-attack transition',f:'trans',d:'blocktrans'},
+{id:'def_tip',g:'Defense',n:'Tip and roll-shot responsibilities',f:'dig',d:'tipcover'},
+{id:'off_plays',g:'Offense',n:'Play calls and setter attack options',f:'attack',d:'sideout'},
+{id:'off_back',g:'Offense',n:'Back-row attack options',f:'attack',d:'deep3'},
+{id:'mgmt',g:'Match management',n:'Subs, libero exchanges, timeouts and end-of-set plan',f:'sys',d:'endgame'}
+];
+const STAT=['Not started','Introduced','Needs work','Match ready'];
+const PQ=[
+{k:'level',q:'What level is this team?',o:['Varsity','JV','Freshman','Middle school','Club']},
+{k:'offense',q:'What offense do we run?',o:['5-1','6-2','4-2','Still deciding']},
+{k:'sr',q:'How many passers in serve receive?',o:['3 passers','4 passers','2 passers','Depends on the rotation']},
+{k:'defense',q:'What is our base defense?',o:['Perimeter (middle back deep)','Rotational','Middle up','Still deciding']},
+{k:'blocking',q:'What blocking footwork do we teach?',o:['Swing block','Traditional shuffle and crossover','Mix by position']},
+{k:'cover',q:'What hitter coverage shape do we use?',o:['3-2','2-3','Still deciding']},
+{k:'tempo',q:'How fast is our offense?',o:['Fast to the pins','Medium tempo','High and safe']},
+{k:'serving',q:'What is our serving philosophy?',o:['Aggressive, accept some errors','Balanced','Keep it in']},
+{k:'gms',q:'How closely should plans follow Gold Medal Squared principles?',o:['Strictly: game-like, scored, random reps','Mostly: some blocked technique work is fine','Loosely']},
+{k:'warm',q:'How do we warm up?',o:['Start with the ball','Dynamic warm-up, then the ball']}
+];
+const CHECKS=[
+{id:'mix',q:'Lately, does practice have the right balance of drills and 6v6 play?',o:[['more_play','Need more live play'],['ok','About right'],['more_reps','Need more focused reps']]},
+{id:'len',q:'How have drill lengths felt?',o:[['short','They drag, shorten them'],['ok','About right'],['long','Too rushed, go longer']]},
+{id:'risk',q:'How is our serving risk right now?',o:[['errors','Too many service errors'],['ok','About right'],['safe','Too safe, not scoring from the line']]},
+{id:'score',q:'Are players still competing when we keep score in drills?',o:[['yes','Yes, scoring raises the level'],['flat','It has gone flat, mix it up']]},
+{id:'sys',q:'Does the Program page still describe what we actually run (offense, defense, blocking)?',o:[['yes','Yes'],['no','No, I need to update it']]}
+];
+const RATE=[[1,'Hurt us','b'],[2,'Shaky','w'],[3,'Fine',''],[4,'Strength','g']];
+const LOST=[['srv_err','Service errors','serve'],['aced','Aced or bad passes','pass'],['hit_err','Hitting errors','attack'],['blocked','Got blocked','cover'],['tips','Tips and roll shots dropped','dig'],['big','Could not stop their best hitter','block'],['bh','Ball-handling or net violations','set'],['free','Free balls not converted','trans'],['oosw','Bad out-of-system swings','oos'],['late','Faded late in sets','comm']];
+const OPP=[['big','One dominant hitter',{block:2,dig:2}],['serve','Tough servers',{pass:3}],['tips','Tips and off-speed a lot',{dig:2}],['fast','Fast offense',{block:2.5}],['scrappy','Scrappy defense, long rallies',{attack:1.5,oos:1.5,trans:1}],['block','Big block',{cover:3,attack:1}]];
+const KIND={
+ preseason:['Preseason install','Before the first match: put the systems in, then compete inside them.','hi'],
+ build:['Training day','Room to train. Work the biggest needs at game speed.',''],
+ prematch:['Day before a match','Sharp and confident: serve, sideout, opponent looks, end-game.','w'],
+ postmatch:['First practice after a match','Fix what the match showed us while it is fresh.','g'],
+ tryout:['Tryouts','Evaluate every player in game-like settings and keep score on everything.','hi'],
+ match:['Match day','','b'], off:['Day off','','n']};
+const TRYOUT=[
+ [['dynamic',8],['t_checkin',17],['pepper3',10],['t_pass',25],['t_serve',20],['queens',20]],
+ [['dynamic',8],['shortcourt',10],['t_set',20],['t_hit',25],['blockfeet',15],['t_def',20],['servepass3',12]],
+ [['dynamic',8],['pepper3',10],['svp',15],['t_scrim',40],['wash',20],['closer',5]]];
+const TRY_WHY=['Skills baseline: ball control, passing, serving','Position skills: setting, hitting, blocking, defense','Game play: who makes the team better'];
+const TRY_TOPICS=[
+ [{k:'tryout',f:'pass',t:'Ball control and passing evaluation'},{k:'tryout',f:'serve',t:'Serving evaluation'},{k:'tryout',f:'comm',t:'Athletic testing and competitive games'}],
+ [{k:'tryout',f:'set',t:'Setting and hitting by position'},{k:'tryout',f:'block',t:'Blocking footwork evaluation'},{k:'tryout',f:'dig',t:'Defense and pursuit evaluation'}],
+ [{k:'tryout',f:'sys',t:'6v6 game-play evaluation with rotating lineups'},{k:'tryout',f:'pass',t:'Serve receive under pressure'},{k:'tryout',f:'comm',t:'Final evaluations and roster decisions'}]];
+const KL={install:'Install',review:'Review',fix:'Fix',focus:'Focus',prep:'Match prep',tryout:'Tryouts',carry:'Carry over',debrief:'Debrief',note:'Coach'};
+const CYCLE=[['pass','dig'],['attack','block'],['serve','trans'],['oos','cover'],['set','comm']];
+const TYPES=['match','tournament','playoff','scrimmage','practice','off'];
+
+/* ---------- state & storage ---------- */
+const DEF={
+ program:{team:'',level:'',minutes:120,players:12,offense:'',sr:'',defense:'',blocking:'',cover:'',tempo:'',serving:'',gms:PQ[8].o[0],warm:PQ[9].o[0],priorities:[],notes:'',setupDone:false,checkins:{},tune:{mix:0,len:0,risk:0,fresh:0}},
+ schedule:{events:[]}, drills:{custom:[],fb:{}}, installs:{status:{},custom:[]},
+ calendar:{tryoutStart:'2027-08-16',tryoutDays:3,seasonEnd:'',sunday:true,start:'',days:{}},
+ handouts:{},
+ lineup:{roster:[],slots:{},useL:true,pos:{}}
+};
+const S={program:clone(DEF.program),schedule:clone(DEF.schedule),drills:clone(DEF.drills),installs:clone(DEF.installs),calendar:clone(DEF.calendar),handouts:{},lineup:clone(DEF.lineup),plans:{},debriefs:{}};
+const ui={tab:'calendar',lrot:1,lmode:'sr',lsel:null,hv:'defense',hdef:'perimeter',hsit:'oh',hrot:1,calSel:null,calMonth:null,date:TODAY,keep:{},ci:{energy:'normal',extra:[],opp:[],pq:''},deb:{result:'',rate:{},lost:[],stuck:[]},imp:null,impYear:new Date().getFullYear(),filter:'all',force:{},rebuild:false,addDrill:false,addEvent:false};
+const LS='vb-practice-planner.v1';
+const DOCS={program:'season/program',schedule:'season/schedule',drills:'season/drills',installs:'season/installs',calendar:'season/calendar',handouts:'season/handouts',lineup:'season/lineup'};
+let db=null,mode='connecting',readOnly=false,needRender=false;
+const pend={},chain={},pushed={};
+const merge=(def,data)=>{const o=Object.assign(clone(def),clone(data||{}));for(const k in def){if(def[k]&&typeof def[k]==='object'&&!Array.isArray(def[k]))o[k]=Object.assign(clone(def[k]),o[k]||{})}return o};
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){for(const k in DEF)if(j[k])S[k]=merge(DEF[k],j[k]);S.plans=j.plans||{};S.debriefs=j.debriefs||{}}}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function persist(key){
+  saveLocal(); if(!db||readOnly)return;
+  const parts=key.split('/'),path=parts[1]?key:DOCS[key];
+  pend[key]=(pend[key]||0)+1;
+  chain[key]=(chain[key]||Promise.resolve()).then(()=>{
+    if(pend[key]>1){pend[key]--;return}
+    const val=parts[1]?S[parts[0]][parts[1]]:S[key];
+    const p=val===undefined?db.doc(path).delete():db.doc(path).set(clone(val));
+    return p.then(()=>{pend[key]--},e=>{pend[key]--;
+      if(e&&e.code==='invalid_argument'){readOnly=true;mode='readonly';toast('You have view-only access. Changes are not saved.')}
+      else if(e&&e.code==='quota_exceeded')toast('Storage is full. Delete old plans on the Season tab.');
+      else toast('Could not save just now. Your change is kept on this device.');
+      renderSync()});
+  });
+}
+async function connect(){
+  let d=null;try{d=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){}
+  if(!d){mode=window.claude?'local':'device';renderSync();return}
+  db=d;
+  const timer=setTimeout(()=>{if(mode==='connecting'){mode='slow';renderSync()}},10000);
+  const ok=()=>{clearTimeout(timer);if(mode==='connecting'||mode==='slow'){mode='cloud';renderSync()}};
+  const fail=()=>{clearTimeout(timer);if(mode!=='readonly'){mode='local';db=null;renderSync()}};
+  Object.keys(DOCS).forEach(k=>{
+    db.doc(DOCS[k]).onSnapshot(snap=>{
+      const live=!snap.metadata.fromCache;if(live)ok();
+      if(pend[k])return;
+      if(snap.exists){S[k]=merge(DEF[k],snap.data());saveLocal();softRender()}
+      else if(live&&!pushed[k]&&JSON.stringify(S[k])!==JSON.stringify(DEF[k])){pushed[k]=1;persist(k)}
+    },fail);
+  });
+  ['plans','debriefs'].forEach(col=>{
+    db.collection(col).onSnapshot(q=>{
+      if(q.metadata.fromCache)return;ok();
+      if(Object.keys(pend).some(k=>pend[k]&&k.indexOf(col+'/')===0))return;
+      if(q.empty&&Object.keys(S[col]).length&&!pushed[col]){pushed[col]=1;Object.keys(S[col]).forEach(id=>persist(col+'/'+id));return}
+      const m={};q.docs.forEach(x=>{m[x.id]=clone(x.data())});S[col]=m;saveLocal();softRender();
+    },fail);
+  });
+}
+function renderSync(){
+  const el=$('#sync');const t={connecting:'Connecting…',cloud:'Saved to this planner',local:'Saved on this device only',device:'Saved on this device',slow:'Can\'t reach saved data yet',readonly:'View only'}[mode];
+  el.textContent=t;el.className='sync'+(mode==='cloud'||mode==='connecting'||mode==='device'?'':' warn');
+}
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},3200)}
+
+/* ---------- drill helpers ---------- */
+const allDrills=()=>LIB.concat(S.drills.custom||[]);
+const byId=id=>allDrills().find(d=>d.id===id);
+const fb=id=>S.drills.fb[id]||{};
+const setFb=(id,patch)=>{S.drills.fb[id]=Object.assign({},S.drills.fb[id],patch);persist('drills')};
+const link=d=>fb(d.id).link||d.link||('https://www.youtube.com/results?search_query='+encodeURIComponent(d.q||('volleyball drill '+d.n)));
+const allInst=()=>INSTALLS.concat(S.installs.custom||[]);
+const ist=id=>S.installs.status[id]||0;
+function instHint(i){const P=S.program;const h={sr_form:P.sr,def_base:P.defense,def_read:P.defense,off_sets:[P.offense,P.tempo].filter(Boolean).join(', '),cov:P.cover,blk_feet:P.blocking,srv:P.serving}[i.id];return h&&!/deciding/i.test(h)?h:''}
+
+/* ---------- day context ---------- */
+const isMatch=e=>['match','tournament','playoff','scrimmage'].indexOf(e.type)>=0;
+const events=()=>S.schedule.events.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+const evName=e=>e?(e.type==='match'||e.type==='scrimmage'?(e.ha==='away'?'at ':'vs. ')+(e.opp||'opponent'):(e.opp||e.type)):'';
+function ctxFor(date){
+  const ev=events(),ms=ev.filter(isMatch),today=ev.filter(e=>e.date===date);
+  const prev=ms.slice().reverse().find(e=>e.date<date),next=ms.find(e=>e.date>date);
+  const matchToday=today.find(isMatch),off=today.find(e=>e.type==='off'),prac=today.find(e=>e.type==='practice');
+  const daysTo=next?diff(date,next.date):null,since=prev?diff(prev.date,date):null;
+  const planBetween=prev&&Object.keys(S.plans).some(d=>d>prev.date&&d<date);
+  const cd=calMap()[date];
+  let kind='build';
+  if(matchToday&&!ui.force[date])kind='match';else if(off&&!ui.force[date])kind='off';
+  else if(cd&&cd.type==='tryout')kind='tryout';
+  else if(daysTo===1)kind='prematch';
+  else if(prev&&!planBetween&&since<=4)kind='postmatch';
+  else if(!prev&&(ms.length||cd))kind='preseason';
+  const d=prev&&S.debriefs[prev.date];
+  return {date,kind,prev,next,daysTo,since,matchToday,off,prac,deb:d&&!d.skipped&&since<=10?d:null,needDeb:!!(prev&&!d&&since<=7),hasSched:ms.length>0,cd};
+}
+function recentPlans(date,n){return Object.keys(S.plans).filter(d=>d<date).sort().reverse().slice(0,n).map(d=>S.plans[d])}
+
+/* ---------- plan engine ---------- */
+function focusWeights(c,a){
+  const P=S.program,W={};
+  const base={pass:2,serve:2,dig:1,attack:1,block:.8,set:.8,trans:.8,cover:.5,oos:.5,comm:.3};
+  FKEYS.forEach(f=>{W[f]={s:base[f],why:[]}});
+  const bump=(f,n,why)=>{if(!W[f])return;W[f].s+=n;if(why&&W[f].why.indexOf(why)<0)W[f].why.push(why)};
+  (a.extra||[]).forEach(f=>bump(f,6,'You asked for it today'));
+  (a.topics||[]).forEach(t=>{if(t.f&&!t.inst&&['prep','tryout','debrief'].indexOf(t.k)<0)bump(t.f,5,'On the calendar: '+t.t)});
+  const lr=lastReview(c.date);if(lr){(lr.review.needs||[]).forEach(f=>bump(f,3,'Still needed work at practice on '+fmtS(lr.date)));(lr.review.better||[]).forEach(f=>bump(f,-.5))}
+  if(c.deb){const who=evName(c.prev);
+    for(const f in c.deb.rate||{}){const r=c.deb.rate[f];if(r===1)bump(f,4,'Hurt us '+who);else if(r===2)bump(f,2,'Shaky '+who);else if(r===4)bump(f,-.5)}
+    (c.deb.lost||[]).forEach(id=>{const L=LOST.find(x=>x[0]===id);if(L)bump(L[2],1.5,'Cost us points '+who+': '+L[1].toLowerCase())});
+    if((c.deb.stuck||[]).length)bump('pass',1.5,'Stuck in rotation '+c.deb.stuck.join(', ')+' '+who);
+  }
+  (a.opp||[]).forEach(id=>{const o=OPP.find(x=>x[0]===id);if(o)for(const f in o[2])bump(f,o[2][f],'Next opponent: '+o[1].toLowerCase())});
+  (P.priorities||[]).forEach(f=>bump(f,1.5,'Season priority'));
+  allInst().forEach(i=>{if(ist(i.id)===2)bump(i.f,1.5,'System marked "needs work"')});
+  const rec=recentPlans(c.date,3);
+  if(rec.length>=2)FKEYS.forEach(f=>{if(!rec.some(p=>p.blocks.some(b=>b.focus===f)))bump(f,1,'Not trained in the last '+rec.length+' practices')});
+  if(P.tune.risk===1)bump('serve',1.5,'You said we miss too many serves');
+  if(P.tune.risk===-1)bump('serve',1,'You said we serve too safe');
+  if(/Fast/.test(P.tempo))bump('set',.5);
+  return W;
+}
+function buildPlan(date,a){
+  const c=ctxFor(date);if(c.kind==='tryout')return tryoutPlan(date,a,c);
+  const P=S.program,W=focusWeights(c,a),M=a.minutes,used=new Set(),blocks=[];
+  const strict=/^Strictly/.test(P.gms),loose=/^Loosely/.test(P.gms),pre=c.kind==='prematch';
+  const lenMul=1+.2*(P.tune.len||0),rec=recentPlans(date,2);
+  const banned=d=>fb(d.id).rating==='ban';
+  const score=(d,focus,prefer)=>{
+    let s=d.g*(strict?1.5:loose?.6:1);if(strict&&d.g<2)s-=4;
+    const r=fb(d.id).rating;if(r==='great')s+=3;if(r==='meh')s-=3;
+    if(rec[0]&&rec[0].blocks.some(b=>b.id===d.id))s-=2*(1+(P.tune.fresh||0));
+    if(rec[1]&&rec[1].blocks.some(b=>b.id===d.id))s-=1;
+    if(d.p>a.players)s-=5;if(a.energy==='tired'&&d.i===3)s-=3;if(a.energy==='fresh'&&d.i===3)s+=.5;
+    if(d.install&&c.kind!=='preseason')s-=2;if(d.c[0]===focus)s+=1.5;
+    if(prefer&&prefer[d.id])s+=prefer[d.id];
+    return s+hash01(date+d.id)*.9;
+  };
+  const pick=(focus,prefer,opt)=>{opt=opt||{};
+    const cs=allDrills().filter(d=>d.c.indexOf(focus)>=0&&!banned(d)&&!used.has(d.id)&&!(opt.skip||[]).includes(d.id)&&(focus==='warm'||d.c[0]!=='warm')&&(pre||!d.pre)&&(opt.closer||!d.closer)&&!d.tryout);
+    return cs.sort((x,y)=>score(y,focus,prefer)-score(x,focus,prefer))[0]};
+  const add=(d,min,focus,why,extra)=>{used.add(d.id);blocks.push(Object.assign({id:d.id,min:Math.max(4,Math.round(min)),focus,why:(why||[]).slice(0,2)},extra||{}))};
+  const covered=f=>blocks.some(b=>b.focus===f||(byId(b.id)||{c:[]}).c[0]===f);
+  // 1 warm-up
+  const every=allDrills().filter(d=>fb(d.id).everyday&&!banned(d));
+  let warmMin=clamp(Math.round(M*.1),8,14);
+  const ew=every.filter(d=>d.c[0]==='warm');
+  if(ew.length)ew.forEach(d=>add(d,Math.min(d.m,warmMin),'warm',['You run this every day'],{every:1}));
+  else{
+    if(/^Dynamic/.test(P.warm)&&!banned(byId('dynamic'))){add(byId('dynamic'),5,'warm',['Program warm-up: dynamic first']);warmMin=Math.max(6,warmMin-4)}
+    const d=pick('warm');if(d)add(d,warmMin,'warm',['Warm up with the ball in a game-like way']);
+  }
+  // 2 everyday drills
+  every.filter(d=>d.c[0]!=='warm').forEach(d=>add(d,d.m,d.c[0],['You run this every day'],{every:1}));
+  // 3 serve & pass
+  if(!covered('pass')){
+    const pf={};if(pre)pf.sowalk=6;if(P.tune.risk===-1)pf.svp=2;
+    const d=pick('pass',pf);if(d)add(d,clamp(M*.14,10,18),'pass',['Serve and pass are in every practice'].concat(W.pass.why));
+  }
+  // 4 installs (from the calendar when it lists them)
+  (a.topics||[]).filter(t=>t.inst).forEach(t=>{const i=allInst().find(x=>x.id===t.inst);if(!i)return;let d=byId(i.d);if(!d||banned(d)||used.has(d.id))d=pick(i.f);if(d)add(d,13*lenMul,i.f,[(t.k==='review'?'Review: ':'Install: ')+i.n],{install:i.id})});
+  const hasNW=allInst().some(i=>ist(i.id)===2);
+  let nI=a.topics?0:c.kind==='preseason'?2:c.kind==='build'?1:c.kind==='postmatch'?(hasNW?1:0):0;if(M<75)nI=Math.min(nI,1);
+  const rank=i=>({2:0,0:1,1:2})[ist(i.id)];
+  allInst().filter(i=>ist(i.id)<3).sort((x,y)=>rank(x)-rank(y)).some(i=>{
+    if(nI<=0)return true;
+    let d=byId(i.d);if(!d||banned(d)||used.has(d.id))d=pick(i.f);
+    if(!d)return false;
+    add(d,13*lenMul,i.f,[(ist(i.id)===0?'New install: ':ist(i.id)===2?'Needs work: ':'Review: ')+i.n],{install:i.id});nI--;return false;
+  });
+  // 5 focus blocks
+  const closerMin=M>=60?5:0;
+  let teamMin=Math.round(M*(pre?.36:.22+.07*(P.tune.mix||0)));
+  let rest=M-blocks.reduce((s,b)=>s+b.min,0)-teamMin-closerMin;
+  if(rest<0){teamMin=Math.max(10,teamMin+rest);rest=0}
+  const nF=Math.min(pre?1:4,Math.floor(rest/(11*lenMul)));
+  const ranked=FKEYS.filter(f=>!covered(f)).sort((x,y)=>W[y].s-W[x].s);
+  const top=FKEYS.slice().sort((x,y)=>W[y].s-W[x].s).filter(f=>W[f].why.length).slice(0,3);
+  let got=0;
+  for(const f of ranked){if(got>=nF)break;
+    const pf={};if(f==='dig'&&((a.opp||[]).includes('tips')||(c.deb&&(c.deb.lost||[]).includes('tips'))))pf.tipcover=4;
+    if(f==='serve'&&P.tune.risk===1)pf.zones=3;
+    const d=pick(f,pf);if(!d)continue;
+    add(d,rest/nF,f,W[f].why.length?W[f].why:['Keeps a core skill in the rotation']);got++;
+  }
+  if(!got)teamMin+=rest;else if(got<nF)teamMin+=Math.round(rest/nF)*(nF-got);
+  // 6 team play
+  const tf=top.find(f=>f!=='pass')||ranked[0]||'attack';
+  if(pre){
+    const sc=byId('scout');if(sc&&!banned(sc)&&!used.has('scout'))add(sc,teamMin*.6,'sys',['Match tomorrow '+evName(c.next)],{note:(a.opp||[]).length?'Show the A side: '+(a.opp||[]).map(id=>OPP.find(o=>o[0]===id)[1].toLowerCase()).join('; ')+'.':''});
+    const eg=byId('endgame');if(eg&&!banned(eg)&&!used.has('endgame'))add(eg,teamMin*.4,'sys',['Finish with the feel of a close set']);
+    else{const d=pick('sys');if(d)add(d,teamMin*.4,'sys',['Compete 6v6'])}
+  }else{
+    const stuck=c.deb&&c.deb.stuck||[];
+    const pf={rotrace:stuck.length?5:0,oos6:W.oos.s*.4,wash:W.trans.s*.4,scramble:W.comm.s*.5,endgame:c.daysTo===2?2:0,bonus:1};
+    const n=teamMin>=26?2:1;
+    for(let k=0;k<n;k++){const d=pick('sys',pf);if(!d)break;
+      let note='';if(d.id==='bonus')note='Bonus +2 today for: '+FOCUS[tf].toLowerCase()+'.';
+      if(d.id==='rotrace'&&stuck.length)note='Start in rotation '+stuck.join(' and ')+'. That is where we got stuck '+evName(c.prev)+'.';
+      add(d,teamMin/n,'sys',[k===0?'Put today\'s work into live 6v6':'Second game, new scoring'],note?{note}:{});}
+    if(!blocks.some(b=>b.focus==='sys')){const d=pick('comm')||pick('dig');if(d)add(d,teamMin,'sys',['Small-sided play for a short roster'])}
+  }
+  // 7 closer
+  if(closerMin){const d=pick('serve',{closer:5},{closer:1});if(d)add(d,closerMin,'serve',['End on a serve that matters'])}
+  fitClock(blocks,M);
+  return {date,kind:c.kind,minutes:M,players:a.players,start:a.start||'',energy:a.energy,top,blocks,done:false,note:a.note||'',topics:a.topics||null,match:c.next?evName(c.next):'',created:Date.now()};
+}
+function fitClock(blocks,M){
+  let tot=blocks.reduce((s,b)=>s+b.min,0);
+  if(tot!==M){const flex=blocks.filter(b=>!b.every),ft=flex.reduce((s,b)=>s+b.min,0),k=(ft+(M-tot))/ft;
+    if(k>0)flex.forEach(b=>{b.min=Math.max(4,Math.round(b.min*k))});
+    tot=blocks.reduce((s,b)=>s+b.min,0);const big=blocks.slice().sort((x,y)=>y.min-x.min)[0];if(big)big.min=Math.max(4,big.min+(M-tot));}
+}
+function tryoutPlan(date,a,c){
+  const day=(c.cd&&c.cd.n)||0,n=Math.min(day,2),blocks=[];
+  TRYOUT[n].forEach(x=>{const d=byId(x[0]);if(!d||fb(d.id).rating==='ban')return;blocks.push({id:d.id,min:x[1],focus:d.c[0],why:['Tryouts day '+(day+1)+': '+TRY_WHY[n]]})});
+  fitClock(blocks,a.minutes);
+  return {date,kind:'tryout',minutes:a.minutes,players:a.players,start:a.start||'',energy:a.energy,top:[],blocks,done:false,note:a.note||'',topics:clone(TRY_TOPICS[n]),match:'',created:Date.now()};
+}
+
+/* ---------- season calendar ---------- */
+function seasonRange(){const C=S.calendar,ms=events().filter(isMatch),start=C.tryoutStart;let end=C.seasonEnd;
+  if(!end){const last=ms.length?ms[ms.length-1].date:'',dflt=addDays(start,76);end=last>dflt?last:dflt}return{start,end}}
+function calMap(){
+  const C=S.calendar,R=seasonRange(),evOn={},m={};
+  events().forEach(e=>{(evOn[e.date]=evOn[e.date]||[]).push(e)});
+  const gameOn=d=>(evOn[d]||[]).find(isMatch);
+  let i=0;
+  for(let d=R.start;d<=R.end&&i<400;d=addDays(d,1),i++){
+    const o=C.days[d]||{},g=gameOn(d),off=(evOn[d]||[]).find(e=>e.type==='off'),dow=pd(d).getDay();
+    let type='none',n=null;
+    if(g)type='game';
+    else if(o.type==='none')type='none';
+    else if(i<C.tryoutDays)type='tryout',n=i;
+    else if(o.type==='practice')type='practice';
+    else if(off)type='off';
+    else if(dow>=1&&dow<=5)type='practice';
+    else if(dow===0&&C.sunday&&gameOn(addDays(d,1)))type='practice';
+    m[d]={date:d,type,n,game:g,off};
+  }
+  Object.keys(C.days).forEach(d=>{if(!m[d]&&C.days[d].type==='practice'&&!gameOn(d))m[d]={date:d,type:'practice'}});
+  events().forEach(e=>{if(isMatch(e)&&!m[e.date])m[e.date]={date:e.date,type:'game',game:e}});
+  return m;
+}
+function projectSeason(){
+  const m=calMap(),C=S.calendar,dates=Object.keys(m).sort();
+  const sched=new Set();dates.forEach(d=>{((C.days[d]||{}).topics||[]).forEach(t=>{if(t.inst&&t.k==='install')sched.add(t.inst)})});
+  const queue=allInst().filter(i=>(ist(i.id)===0||ist(i.id)===2)&&!sched.has(i.id)).sort((x,y)=>(ist(x.id)===2?0:1)-(ist(y.id)===2?0:1));
+  const firstGame=dates.find(d=>m[d].type==='game'&&d>=C.tryoutStart)||null;
+  const inst=(i,k)=>({k,f:i.f,t:i.n,inst:i.id});
+  let prevNew=[],cyc=0,prevD=null;
+  dates.forEach(d=>{const x=m[d];if(x.type!=='practice'&&x.type!=='tryout')return;
+    const u=(C.days[d]||{}).topics;let T=[],news=[];
+    if(x.type==='tryout')T=clone(TRY_TOPICS[Math.min(x.n||0,2)]);
+    else{
+      const rv=prevD&&S.plans[prevD]&&S.plans[prevD].review;
+      if(rv)(rv.needs||[]).slice(0,2).forEach(f=>T.push({k:'carry',f,t:FOCUS[f]+' (still needed work last practice)'}));
+      const c=ctxFor(d);if(c.kind==='postmatch'&&prevD&&c.prev&&prevD>c.prev.date)c.kind='build';
+      const fill=n=>{let guard=0;while(T.length<n&&guard++<10){CYCLE[cyc++%CYCLE.length].forEach(f=>{if(T.length<n&&!T.some(t=>t.f===f))T.push({k:'focus',f,t:FOCUS[f]})})}};
+      if(c.kind==='prematch'){
+        T.push({k:'prep',f:'pass',t:'Serve and sideout tune-up'});
+        T.push({k:'prep',f:'block',t:'Scout looks: '+((c.next&&c.next.opp)||'next opponent')});
+        T.push({k:'prep',f:'sys',t:'End-of-set situations'});
+      }else if(!firstGame||d<firstGame){
+        prevNew.slice(0,1).forEach(i=>T.push(inst(i,'review')));
+        while(news.length<2&&queue.length&&T.length<4){const i=queue.shift();news.push(i);T.push(inst(i,'install'))}
+        if(!news.length)fill(3);
+      }else if(c.kind==='postmatch'){
+        if(c.deb){const bad=Object.keys(c.deb.rate||{}).filter(f=>c.deb.rate[f]<=2).sort((p,q)=>c.deb.rate[p]-c.deb.rate[q]);
+          (c.deb.lost||[]).forEach(id=>{const L=LOST.find(z=>z[0]===id);if(L&&bad.indexOf(L[2])<0)bad.push(L[2])});
+          bad.slice(0,3).forEach(f=>T.push({k:'fix',f,t:FOCUS[f]+' (from '+evName(c.prev)+')'}));
+          if((c.deb.stuck||[]).length)T.push({k:'fix',f:'pass',t:'Sideout in rotation '+c.deb.stuck.join(', ')});
+        }else T.push({k:'debrief',f:'',t:'Fill in the debrief for '+evName(c.prev)+' to set this practice'});
+        fill(3);
+      }else{
+        if(queue.length){const i=queue.shift();news.push(i);T.push(inst(i,'install'))}
+        fill(3);
+      }
+      T=T.slice(0,4);
+    }
+    if(u){T=u;news=u.filter(t=>t.k==='install'&&t.inst).map(t=>allInst().find(i=>i.id===t.inst)).filter(Boolean)}
+    x.topics=T;x.auto=!u;prevNew=news;prevD=d;
+  });
+  return m;
+}
+const dayRec=d=>S.calendar.days[d]||(S.calendar.days[d]={});
+const tidy=d=>{const o=S.calendar.days[d];if(o&&!Object.keys(o).length)delete S.calendar.days[d]};
+function lastReview(date){const d=Object.keys(S.plans).filter(k=>k<date&&S.plans[k].review&&diff(k,date)<=7).sort().pop();return d?{date:d,review:S.plans[d].review}:null}
+function dayStart(date){return (S.calendar.days[date]||{}).time||S.calendar.start||''}
+function dayNote(date){const o=S.calendar.days[date]||{},lr=lastReview(date),p=[];if(o.notes)p.push(o.notes);if(lr&&lr.review.notes)p.push('From practice on '+fmtS(lr.date)+': '+lr.review.notes);return p.join(' · ')}
+function defaultArgs(d,topics){const P=S.program;return {minutes:P.minutes,players:P.players,start:dayStart(d),energy:'normal',extra:[],opp:[],note:dayNote(d),topics:topics?clone(topics):undefined}}
+function ensurePlan(d){if(!S.plans[d]){const pj=projectSeason()[d];S.plans[d]=buildPlan(d,defaultArgs(d,pj&&pj.topics));persist('plans/'+d)}return S.plans[d]}
+const topicTag=t=>`<span class="tag ${t.k==='install'||t.k==='tryout'?'hi':t.k==='fix'||t.k==='carry'||t.k==='debrief'?'w':t.k==='note'?'g':''}">${KL[t.k]||'Focus'}</span>`;
+function calLabel(x){
+  if(x.type==='tryout')return{l:'Tryouts day '+((x.n||0)+1),s:'T'+((x.n||0)+1)};
+  if(x.type==='practice'){const p=S.plans[x.date];return{l:p?(p.done?'Practice done':'Plan ready'):'Practice',s:'P'}}
+  if(x.type==='game'){const g=x.game;return{l:(g.type==='match'||g.type==='scrimmage')?(g.ha==='away'?'@ ':'vs ')+(g.opp||'Game'):(g.opp||g.type),s:'G'}}
+  if(x.type==='off')return{l:'Off',s:'Off'};
+  return{l:'',s:''};
+}
+
+/* ---------- Word export (.docx, built in the page) ---------- */
+let CRCT;
+function crc32(b){if(!CRCT){CRCT=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRCT[n]=c>>>0}}let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRCT[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zipStore(files,type){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  files.forEach(f=>{const nm=enc.encode(f[0]),d=typeof f[1]==='string'?enc.encode(f[1]):f[1],crc=crc32(d);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(h.buffer),nm,d);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+d.length});
+  const cs=cen.reduce((s,a)=>s+a.length,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob(parts.concat(cen,[new Uint8Array(e.buffer)]),{type});
+}
+const XE=v=>String(v==null?'':v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function newDoc(){
+  const links=[],imgs=[];
+  const D={
+    R:(t,o)=>{o=o||{};return `<w:r><w:rPr>${o.b?'<w:b/>':''}${o.i?'<w:i/>':''}${o.c?`<w:color w:val="${o.c}"/>`:''}${o.sz?`<w:sz w:val="${o.sz}"/>`:''}</w:rPr><w:t xml:space="preserve">${XE(t)}</w:t></w:r>`},
+    P:(runs,o)=>{o=o||{};return `<w:p><w:pPr>${o.keep?'<w:keepNext/>':''}${o.shade?`<w:shd w:val="clear" w:color="auto" w:fill="${o.shade}"/>`:''}<w:spacing w:before="${o.before||0}" w:after="${o.after==null?60:o.after}"/>${o.ind?`<w:ind w:left="${o.ind}"/>`:''}${o.center?'<w:jc w:val="center"/>':''}</w:pPr>${runs}</w:p>`},
+    H:(url,t)=>{links.push(url);return `<w:hyperlink r:id="rIdL${links.length}"><w:r><w:rPr><w:color w:val="1C4FD6"/><w:u w:val="single"/></w:rPr><w:t xml:space="preserve">${XE(t)}</w:t></w:r></w:hyperlink>`},
+    img:(bytes,wIn,hIn)=>{imgs.push(bytes);const n=imgs.length,cx=Math.round(wIn*914400),cy=Math.round(hIn*914400);
+      return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${n}" name="Picture ${n}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${n}" name="image${n}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdI${n}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`},
+    table:(W,rows,o)=>{o=o||{};const bd=o.plain?'none':'single';
+      const cell=(w,c,fill)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${fill?`<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>`:''}</w:tcPr>${c||'<w:p/>'}</w:tc>`;
+      return `<w:tbl><w:tblPr><w:tblW w:w="${W.reduce((a,x)=>a+x,0)}" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(x=>`<w:${x} w:val="${bd}" w:sz="4" w:space="0" w:color="BBC4D3"/>`).join('')}</w:tblBorders><w:tblCellMar><w:top w:w="50" w:type="dxa"/><w:left w:w="90" w:type="dxa"/><w:bottom w:w="50" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${W.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.map((r,ri)=>`<w:tr>${ri===0&&o.head?'<w:trPr><w:tblHeader/></w:trPr>':''}${r.map((c,ci)=>cell(W[ci],c,ri===0&&o.head?'1C4FD6':'')).join('')}</w:tr>`).join('')}</w:tbl>`},
+    brk:()=>'<w:p><w:r><w:br w:type="page"/></w:r></w:p>',
+    build:body=>{
+      const ns='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"',hd='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',RL='http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
+      return zipStore([
+        ['[Content_Types].xml',hd+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
+        ['_rels/.rels',hd+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RL}officeDocument" Target="word/document.xml"/></Relationships>`],
+        ['word/_rels/document.xml.rels',hd+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RL}styles" Target="styles.xml"/>${links.map((u,i)=>`<Relationship Id="rIdL${i+1}" Type="${RL}hyperlink" Target="${XE(u)}" TargetMode="External"/>`).join('')}${imgs.map((x,i)=>`<Relationship Id="rIdI${i+1}" Type="${RL}image" Target="media/image${i+1}.png"/>`).join('')}</Relationships>`],
+        ['word/styles.xml',hd+`<w:styles ${ns}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/><w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="60" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`],
+        ['word/document.xml',hd+`<w:document ${ns}><w:body>${body.join('')}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1008" w:right="1008" w:bottom="1008" w:left="1008" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`]
+      ].concat(imgs.map((x,i)=>['word/media/image'+(i+1)+'.png',x])),'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    }};
+  return D;
+}
+function planDocx(plan){
+  const D=newDoc(),R=D.R,P=D.P,tot=plan.blocks.reduce((s,x)=>s+x.min,0),b=[];
+  b.push(P(R('Practice Plan',{b:1,sz:40,c:'12203A'}),{after:0}));
+  b.push(P(R(fmt(plan.date,{weekday:'long',month:'long',day:'numeric',year:'numeric'})+(S.program.team?'  ·  '+S.program.team:''),{b:1,sz:26}),{after:40}));
+  b.push(P(R([KIND[plan.kind]?KIND[plan.kind][0]:'Practice',tot+' minutes',plan.players+' players',plan.start?clock(plan.start,0)+' to '+clock(plan.start,tot):''].filter(Boolean).join('  ·  '),{c:'56637B'}),{after:60}));
+  if(plan.match)b.push(P(R('Next match: ',{b:1})+R(plan.match)));
+  if((plan.topics||[]).length){b.push(P(R('What we will cover',{b:1,sz:24}),{before:160,keep:1}));plan.topics.forEach(t=>b.push(P(R((KL[t.k]||'Focus')+': ',{b:1})+R(t.t),{ind:240,after:20})))}
+  if(plan.note)b.push(P(R('Notes: ',{b:1})+R(plan.note),{before:100,shade:'FBECD6'}));
+  b.push(P(R('Schedule',{b:1,sz:24}),{before:200,keep:1}));
+  const W=[1250,750,5300,2400],rows=[['Time','Min','Drill','Focus'].map(h=>P(R(h,{b:1,c:'FFFFFF'}),{after:0}))];let off=0;
+  plan.blocks.forEach(x=>{const d=byId(x.id);if(!d)return;rows.push([P(R(clock(plan.start,off)),{after:0}),P(R(String(x.min)),{after:0}),P(R(d.n,{b:1}),{after:0}),P(R(FOCUS[x.focus]||''),{after:0})]);off+=x.min});
+  b.push(D.table(W,rows,{head:1}));
+  b.push(P(R('Drill details',{b:1,sz:24}),{before:280,keep:1}));
+  off=0;plan.blocks.forEach(x=>{const d=byId(x.id);if(!d)return;
+    b.push(P(R(clock(plan.start,off)+'  ·  '+x.min+' min    ',{c:'56637B'})+R(d.n,{b:1,sz:24}),{before:220,keep:1,after:40}));
+    if((x.why||[]).length)b.push(P(R('Why today: ',{b:1})+R(x.why.join('; '),{i:1}),{keep:1}));
+    if(x.note)b.push(P(R('Note: ',{b:1})+R(x.note),{keep:1,shade:'FBECD6'}));
+    b.push(P(R('Purpose: ',{b:1})+R(d.w),{keep:1}));
+    b.push(P(R('What we hope to improve: ',{b:1})+R(d.u),{keep:1}));
+    (d.h||[]).forEach((st,i)=>b.push(P(R((i+1)+'.  ')+R(st),{ind:360,after:20,keep:1})));
+    if(d.s)b.push(P(R('Score it: ',{b:1})+R(d.s),{keep:1}));
+    b.push(P(R('How to run it: ',{b:1})+D.H(link(d),fb(d.id).link||d.link?'Open link':'Video search for this drill')));
+    off+=x.min});
+  b.push(P(R('After practice',{b:1,sz:24}),{before:320,keep:1}));
+  ['Went well','Still needs work','Drills that worked or did not work','Notes for next practice'].forEach(t=>{b.push(P(R(t+':',{b:1}),{before:140,keep:1}));b.push(P(R('_'.repeat(80),{c:'BBC4D3'}),{after:0,keep:1}));b.push(P(R('_'.repeat(80),{c:'BBC4D3'})))});
+  return D.build(b);
+}
+async function saveFile(blob,fn){
+  let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}
+  if(dl){try{await dl.save({filename:fn,data:blob});toast('Saved. Open it in Word.')}catch(e){if(!e||e.code!=='declined')toast('Could not save the Word file here.')}return}
+  if(window.claude){toast('Saving files is not available in this view.');return}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('Downloaded. Open it in Word.');
+}
+
+/* ---------- player handouts ---------- */
+const SLOTS=['LF','MF','RF','LB','MB','RB'];
+const SLOTN={LF:'Left front',MF:'Middle front',RF:'Right front',LB:'Left back',MB:'Middle back',RB:'Right back'};
+const DEFS=[['perimeter','Perimeter (middle back)'],['middle','Middle-middle (middle up)'],['rotational','Rotational']];
+const SITS=[['base','Base'],['oh','Set to their outside'],['mid','Set to their middle'],['rs','Set to their right side']];
+const HIT={base:null,oh:8.2,mid:4.5,rs:0.8};
+const SRR=['S','OH1','L','OH2','MB','OPP'];
+const SRN={S:'Setter',OH1:'Outside 1',OH2:'Outside 2',L:'Libero',MB:'Middle',OPP:'Opposite'};
+const SIGS=[['one','One finger up'],['onedown','One finger down'],['two','Two fingers up'],['three','Three fingers up'],['four','Four fingers up'],['open','Open hand, fingers spread'],['pinky','Pinky up'],['fist','Fist'],['thumbup','Fist, thumb up'],['thumbright','Fist, thumb to the right'],['thumbdown','Fist, thumb down'],['C','Curved C hand'],['flat','Flat hand pointing right'],['thumb','Thumb out'],['L','Thumb and index (L)']];
+const mk=o=>{const r={};for(const k in o){const x=o[k][0],y=o[k][1],q=k[1]==='F'?(y<=0.8?[.8,.6]:[1.3,1.1]):(y<4.5?[1.3,1.1]:[1.5,1.4]);r[k]=[x,y,q[0],q[1]]}return r};
+const BASE_PB={LF:[1.5,.7],MF:[4.5,.7],RF:[7.5,.7],LB:[1.2,6],MB:[4.5,8],RB:[7.8,6]};
+const FRONT={LF:'Block their right side with the middle. When you are not blocking, pull off the net to the 10-foot line inside the left sideline: sharp angles and tips toward the middle are yours.',
+ MF:'Read the setter and get to every pin. Close the seam with the outside blocker and press your hands over the net.',
+ RF:'Set the block on their outside hitter: take away the line and press over. When you are not blocking, pull off to the 10-foot line inside the right sideline for sharp angles and tips.'};
+const HDEF={
+ names:{LF:'',MF:'',RF:'',LB:'',MB:'',RB:''},
+ def_perimeter:{pos:{base:mk(BASE_PB),
+   oh:mk({RF:[7.9,.4],MF:[7,.4],LF:[1.6,3.4],LB:[1,6],MB:[5.2,8.3],RB:[8.4,5.6]}),
+   mid:mk({MF:[4.5,.4],LF:[1.4,3],RF:[7.6,3],LB:[1,6.2],MB:[4.5,8],RB:[8,6.2]}),
+   rs:mk({LF:[1.1,.4],MF:[2,.4],RF:[7.4,3.4],LB:[.6,5.6],MB:[3.8,8.3],RB:[8,6]})},
+  resp:Object.assign({},FRONT,{LB:'Dig cross-court when the ball is set to their outside. When it is set to their right side, play line with your heels near the sideline.',
+   MB:'Play deep, about 2 feet off the end line, in the seam the block leaves. Deep shots and balls off the block are yours. Chase a tip only when you can play it up.',
+   RB:'Play line when the ball is set to their outside: deep, on the sideline. Tips behind the block are yours. Dig cross-court when it is set to their right side.'}),
+  notes:{base:'Front row at the net, ready to block. Back row at base. Move on the set and be stopped when the hitter contacts the ball.',oh:'Right front and middle block their outside hitter. Left front pulls off for the sharp angle. Back row stays on the perimeter.',mid:'Middle blocks; pins help when they can. Pins that do not block pull off to the 10-foot line.',rs:'Left front and middle block their right side. Right front pulls off for the sharp angle. Back row stays on the perimeter.'}},
+ def_middle:{pos:{base:mk({LF:[1.5,.7],MF:[4.5,.7],RF:[7.5,.7],LB:[1,7.2],MB:[4.5,3.4],RB:[8,7.2]}),
+   oh:mk({RF:[7.9,.4],MF:[7,.4],LF:[1.4,3.4],LB:[1.2,7.4],MB:[6.4,2.8],RB:[8.3,7]}),
+   mid:mk({MF:[4.5,.4],LF:[1.4,3],RF:[7.6,3],LB:[1.2,7.2],MB:[4.5,3.4],RB:[7.8,7.2]}),
+   rs:mk({LF:[1.1,.4],MF:[2,.4],RF:[7.6,3.4],LB:[.7,7],MB:[2.6,2.8],RB:[7.8,7.4]})},
+  resp:Object.assign({},FRONT,{LB:'Deep left corner. Take the deep cross-court shot and balls off the block that go deep.',
+   MB:'Play up behind the block, around the 10-foot line. Every tip and roll shot is yours. Call "tip" early and play it high to target.',
+   RB:'Deep right corner. Start on the sideline; hard-driven line shots and deep balls are yours.'}),
+  notes:{base:'Middle back starts up, just behind the 10-foot line. Corners start deep.',oh:'Middle back slides behind the block for tips. Corners stay deep.',mid:'Middle back stays up in the middle behind the block.',rs:'Middle back slides behind the block for tips. Corners stay deep.'}},
+ def_rotational:{pos:{base:mk(BASE_PB),
+   oh:mk({RF:[7.9,.4],MF:[7,.4],LF:[1.6,3.4],RB:[7.8,3],MB:[7.8,8.4],LB:[3.4,7.8]}),
+   mid:mk({MF:[4.5,.4],LF:[1.4,3],RF:[7.6,3],LB:[1,6.2],MB:[4.5,8],RB:[8,6.2]}),
+   rs:mk({LF:[1.1,.4],MF:[2,.4],RF:[7.4,3.4],LB:[1.2,3],MB:[1.2,8.4],RB:[5.6,7.8]})},
+  resp:Object.assign({},FRONT,{LB:'Set to their right side: rotate up for tips and the short line. Set to their outside: rotate toward middle back to cover the deep seam.',
+   MB:'Rotate toward the hitter\'s line, deep. Set to their outside: deep right corner. Set to their right side: deep left corner.',
+   RB:'Set to their outside: rotate up for tips and the short line. Set to their right side: rotate toward middle back, deep.'}),
+  notes:{base:'Same base as perimeter. Everyone rotates once the setter releases the ball.',oh:'Right back rotates up for tips, middle back rotates to the deep line, left back rotates toward deep middle.',mid:'Play it like perimeter.',rs:'Left back rotates up for tips, middle back rotates to the deep line, right back rotates toward deep middle.'}},
+ sr_names:{S:'',OH1:'',OH2:'',L:'',MB:'',OPP:''},
+ sr_rot:(()=>{const o={};for(let r=1;r<=6;r++)o[r]={S:[6.9,2.2,.6,.5],OH1:[1.8,5.6,1.5,1.7],L:[4.5,6.1,1.5,1.7],OH2:[7.2,5.6,1.5,1.7],MB:[3.6,.9,.6,.5],OPP:[8.2,1.2,.6,.5]};return o})(),
+ sr_rules:['Three passers take nearly every serve: Outside 1, Libero, Outside 2. Everyone else gets out of the passing lanes.',
+  'Seams belong to the middle passer unless the outside passer calls it first. Call early and loud: "Mine."',
+  'Short serve: the passer it lands in front of moves forward and takes it. Deep serve: the passer whose shoulder it is going over turns and passes it.',
+  'Read the server: the shoulder and toss tell you direction and depth. Be balanced and stopped before the ball crosses the net.',
+  'Move your feet first, then present the platform. Angle the platform to target and pass from your midline when you can.',
+  'Target: high enough for the setter to get under, about 2 feet off the net between zones 2 and 3.',
+  'Non-passers call "in" or "out" for passers near the lines, then release to hit.',
+  'In practice every pass is graded 0 to 3. Team goal: 2.2 or better.'],
+ calls_intro:'Set names and definitions from Gold Medal Squared. "Step" tempo means which step of the hitter\'s approach she is on when the setter touches the ball: 1st step is high and slow, 4th step is the fastest.',
+ calls:[{call:'Go',who:'Outside',where:'Left pin',tempo:'In system, fast. 2nd-step tempo: the hitter is on the second step of her approach as the setter sets.'},
+  {call:'Hut',who:'Outside',where:'Left pin',tempo:'Out of system, high. 1st-step (or slower) tempo: the hitter is on her first step as the setter, or anyone, sets or bump sets.'},
+  {call:'Red',who:'Opposite',where:'Right pin, back set',tempo:'In system, fast. 2nd-step tempo.'},
+  {call:'5',who:'Opposite',where:'Right pin, back set',tempo:'Out of system, high. 1st-step (or slower) tempo.'},
+  {call:'Gap / 31',who:'Middle',where:'Between the left sideline and the middle of the court',tempo:'In system. 3rd-step tempo: the hitter is on her third step as the setter sets.'},
+  {call:'1 (Quick)',who:'Middle',where:'Directly in front of the setter',tempo:'In system. 3rd- or 4th-step tempo (4th step is faster). Pick one tempo for your team.'},
+  {call:'Back-1',who:'Middle',where:'Directly behind the setter',tempo:'In system. 3rd- or 4th-step tempo.'},
+  {call:'2',who:'Middle, or an outside or opposite in a combination play',where:'Middle of the court',tempo:'Higher than a 1. 2nd-step tempo.'},
+  {call:'Slide',who:'Middle',where:'Right side, back set, jumping off one foot',tempo:'2nd step heading into 3rd. Changes a little with where the setter is when she sets.'},
+  {call:'Bic',who:'Back-row attacker',where:'Middle of the court, behind the 10-foot line',tempo:'In system 3rd step. A slower Bic uses 2nd-step timing.'},
+  {call:'D',who:'Back-row attacker',where:'Right side, behind the 10-foot line',tempo:'In system 2nd step. Out of system 1st step.'},
+  {call:'Setter dump',who:'Front-row setter',where:'Over the net on the 2nd contact',tempo:'One-handed attack instead of setting a hitter.'},
+  {call:'Set-over',who:'Front- or back-row setter',where:'Over the net on the 2nd contact',tempo:'A set that goes over the net into an empty part of their court.'}],
+ plays:[{name:'Base (Gold)',desc:'Outside Go, middle 1, opposite Red, back row Bic. Our default when the pass is good.'},
+  {name:'X',desc:'Middle runs a 1 in front of the setter; the outside crosses in and hits in the gap (the 31 spot).'},
+  {name:'Tandem',desc:'Middle runs a 1; the outside hits a 2 right behind the middle.'},
+  {name:'Slide combo',desc:'Middle runs a Slide behind the setter; the opposite comes inside to hit a 2.'},
+  {name:'Out of system',desc:'Anyone setting: Hut to the left pin or 5 to the right pin. Call it loud and early.'}],
+ sig_intro:'Every signal is shown the same way: one hand flat against the front of the jersey, just below the number and below the net tape so the other side can\'t see it. Hold it for two seconds. Show one hitter at a time: look at the hitter, show her set, and she says the call out loud ("Go!") so you know she saw it. The rules: fingers up is a number set and the number of fingers is the number (1, 2, 3 for the 31, 5). Pointing down means behind the setter. A fist is the outside. The thumb shows the right side or a high ball. A curved or flat hand is the back row.',
+ signals:[{sig:'one',meaning:'1 (Quick): middle, right in front of the setter. One finger = the 1.'},
+  {sig:'onedown',meaning:'Back-1: middle, right behind the setter. Down means behind me.'},
+  {sig:'two',meaning:'2: higher set in the middle. Two fingers = the 2.'},
+  {sig:'three',meaning:'Gap / 31: middle, between the left sideline and the middle. Three fingers = the 31.'},
+  {sig:'pinky',meaning:'Slide: middle, behind the setter off one foot. Little finger, one foot.'},
+  {sig:'fist',meaning:'Go: outside, fast to the left pin.'},
+  {sig:'thumbup',meaning:'Hut: outside, high ball to the left pin. Thumb up = up high.'},
+  {sig:'thumbright',meaning:'Red: opposite, fast back set to the right pin. Thumb points to the right antenna.'},
+  {sig:'open',meaning:'5: opposite, high back set to the right pin. Five fingers = the 5.'},
+  {sig:'C',meaning:'Bic: back row, middle of the court. C for center back.'},
+  {sig:'flat',meaning:'D: back row, right side. Flat hand pointing to the deep right.'},
+  {sig:'thumbdown',meaning:'Setter dump is on: hitters, cover the tip. Thumb down = the ball goes down on their side.'}]
+};
+const HV=k=>S.handouts[k]!=null?S.handouts[k]:HDEF[k];
+const hk=k=>{if(S.handouts[k]==null)S.handouts[k]=clone(HDEF[k]);return S.handouts[k]};
+function dgPos(dg,write){
+  if(dg==='lu')return luPos(ui.lrot,ui.lmode,write);
+  if(dg==='def'){const o=write?hk('def_'+ui.hdef):HV('def_'+ui.hdef);return o.pos[ui.hsit]}
+  const o=write?hk('sr_rot'):HV('sr_rot');return o[ui.hrot];
+}
+function courtSVG(dg,pos,names,o){
+  o=o||{};const ff=o.exp?' font-family="Arial, Helvetica, sans-serif"':'';
+  const keys=Object.keys(pos);let s='';
+  s+='<rect x="-0.6" y="-1.6" width="10.2" height="11.2" fill="#e3e9f2"/><rect x="0" y="-1.6" width="9" height="1.6" fill="#d3dbe7"/>';
+  s+='<rect x="0" y="0" width="9" height="9" fill="#f0dcb2" stroke="#ffffff" stroke-width="0.08"/>';
+  s+='<line x1="0" y1="3" x2="9" y2="3" stroke="#ffffff" stroke-width="0.06"/><line x1="-0.5" y1="0" x2="9.5" y2="0" stroke="#12203a" stroke-width="0.12"/>';
+  s+=`<text x="9.45" y="-0.2" font-size="0.3" text-anchor="end" fill="#56637b"${ff}>NET</text><text x="0.12" y="2.85" font-size="0.26" fill="#8a7650"${ff}>10-FOOT LINE</text><text x="0.12" y="-1.25" font-size="0.28" fill="#56637b"${ff}>THEIR SIDE</text>`;
+  if(o.hit!=null)s+=`<circle cx="${o.hit}" cy="-0.75" r="0.36" fill="#b3261e"/><text x="${o.hit}" y="-0.65" font-size="0.28" font-weight="700" text-anchor="middle" fill="#ffffff"${ff}>H</text><text x="${o.hit<4.5?o.hit+0.5:o.hit-0.5}" y="-0.66" font-size="0.28" text-anchor="${o.hit<4.5?'start':'end'}" fill="#b3261e" font-weight="700"${ff}>Hitter</text>`;
+  keys.forEach(k=>{const p=pos[k];s+=`<ellipse cx="${p[0]}" cy="${p[1]}" rx="${p[2]}" ry="${p[3]}" fill="#1c4fd6" fill-opacity="0.13" stroke="#1c4fd6" stroke-opacity="0.5" stroke-width="0.03" stroke-dasharray="0.12 0.08"/>`});
+  keys.forEach(k=>{const p=pos[k],col=dg==='sr'?(k==='S'?'#b07800':['OH1','OH2','L'].includes(k)?'#17754b':'#1c4fd6'):(k[1]==='F'?'#1c4fd6':'#17754b'),nm=(names||{})[k];
+    s+=`<g data-p="${k}" transform="translate(${p[0]} ${p[1]})"${o.exp?'':' style="cursor:grab"'}><circle r="0.42" fill="${col}" stroke="#ffffff" stroke-width="0.06"/><text y="0.1" font-size="${k.length>2?0.24:0.28}" font-weight="700" text-anchor="middle" fill="#ffffff"${ff}>${esc(k)}</text>${nm?`<text y="0.82" font-size="0.32" font-weight="700" text-anchor="middle" fill="#12203a" stroke="#f0dcb2" stroke-width="0.1" paint-order="stroke"${ff}>${esc(nm)}</text>`:''}</g>`});
+  if(!o.exp)keys.forEach(k=>{const p=pos[k];s+=`<circle data-h="${k}" cx="${p[0]+p[2]*0.7071}" cy="${p[1]+p[3]*0.7071}" r="0.2" fill="#ffffff" stroke="#1c4fd6" stroke-width="0.05" style="cursor:nwse-resize"><title>Drag to resize the coverage area</title></circle>`});
+  const attrs=o.exp?` xmlns="http://www.w3.org/2000/svg" width="${o.w}" height="${Math.round(o.w*11.2/10.2)}"`:` class="court" data-dg="${dg}" role="img" aria-label="${esc(o.label||'Court diagram')}"`;
+  return `<svg viewBox="-0.6 -1.6 10.2 11.2"${attrs}>${s}</svg>`;
+}
+function handSVG(sig,o){
+  o=o||{};const base={onedown:'one',flat:'four'}[sig]||sig,rot={onedown:180,flat:90}[sig]||0;
+  const F={one:[1],two:[1,2],three:[1,2,3],four:[1,2,3,4],open:[1,2,3,4],pinky:[4],L:[1]}[base]||[];
+  const th={open:'side',thumb:'side',L:'side',thumbup:'up',thumbright:'right',thumbdown:'down'}[base];
+  let s='';
+  if(base==='C')s='<path d="M31 9 C 6 5, 2 45, 31 43" fill="none" stroke="#8a5a3c" stroke-width="13" stroke-linecap="round"/><path d="M31 9 C 6 5, 2 45, 31 43" fill="none" stroke="#f4c9a0" stroke-width="10.6" stroke-linecap="round"/>';
+  else{
+    F.forEach(i=>{const x=8+(i-1)*6.2,a=base==='open'?(i-2.5)*9:0;s+=`<rect x="${x}" y="${i===1||i===4?9:5}" width="5.2" height="22" rx="2.6"${a?` transform="rotate(${a} ${x+2.6} 28)"`:''}/>`});
+    if(!F.length)s+='<rect x="8" y="17" width="24.6" height="11" rx="5"/>';
+    s+='<rect x="8" y="24" width="24.6" height="22" rx="6"/>';
+    if(th==='side')s+='<rect x="-1" y="26" width="13" height="5.4" rx="2.7" transform="rotate(-25 5 29)"/>';
+    else if(th==='up')s+='<rect x="2.6" y="5" width="6" height="24" rx="3"/>';
+    else if(th==='down')s+='<rect x="2.6" y="26" width="6" height="25" rx="3"/>';
+    else if(th==='right')s+='<rect x="24" y="18.5" width="15.6" height="6" rx="3"/>';
+  }
+  const attrs=o.exp?` xmlns="http://www.w3.org/2000/svg" width="${o.w}" height="${Math.round(o.w*52/42)}"`:' class="hand" aria-hidden="true"';
+  return `<svg viewBox="-2 0 42 52"${attrs}><g fill="#f4c9a0" stroke="#8a5a3c" stroke-width="1.2"${rot?` transform="rotate(${rot} 19 26)"`:''}>${s}</g></svg>`;
+}
+function svgPng(svg,w,h){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);c.toBlob(b=>b?b.arrayBuffer().then(a=>res(new Uint8Array(a)),rej):rej(new Error('png')),'image/png')};img.onerror=()=>rej(new Error('svg'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
+async function handoutDocx(which){
+  const D=newDoc(),R=D.R,P=D.P,b=[],team=S.program.team?S.program.team+'  ·  ':'';
+  const title=(t,sub)=>{b.push(P(R(t,{b:1,sz:40,c:'12203A'}),{after:0}));b.push(P(R(team+(sub||'Player handout'),{c:'56637B'}),{after:160}))};
+  const court=async(dg,pos,names,hit)=>{const w=1200,svg=courtSVG(dg,pos,names,{exp:1,w,hit});return svgPng(svg,w,Math.round(w*11.2/10.2))};
+  const parts=[];
+  const defense=async key=>{const d=HV('def_'+key),nm=HV('names'),label=DEFS.find(x=>x[0]===key)[1];
+    title(label+' defense');
+    const cells=[];for(const st of SITS){const png=await court('def',d.pos[st[0]],nm,HIT[st[0]]);cells.push(P(D.img(png,3.15,3.46),{center:1,after:20})+P(R(st[1],{b:1}),{center:1,after:20})+P(R(d.notes[st[0]]||'',{sz:18,c:'56637B'}),{center:1,after:0}))}
+    b.push(D.table([5100,5100],[[cells[0],cells[1]],[cells[2],cells[3]]],{plain:1}));
+    b.push(P(R('Responsibilities',{b:1,sz:26}),{before:240,keep:1}));
+    b.push(D.table([1700,1900,6600],[['Spot','Player','Responsibility'].map(h=>P(R(h,{b:1,c:'FFFFFF'}),{after:0}))].concat(SLOTS.map(k=>[P(R(k+'  '+SLOTN[k],{b:1}),{after:0}),P(R(nm[k]||''),{after:0}),P(R(d.resp[k]||''),{after:0})])),{head:1}));};
+  const sr=async()=>{const rot=HV('sr_rot'),nm=HV('sr_names');title('Serve receive');
+    const cells=[];for(let r=1;r<=6;r++){const png=await court('sr',rot[r],nm,null);cells.push(P(D.img(png,2.15,2.36),{center:1,after:20})+P(R('Rotation '+r,{b:1}),{center:1,after:0}))}
+    b.push(D.table([3400,3400,3400],[cells.slice(0,3),cells.slice(3)],{plain:1}));
+    b.push(P(R('Players',{b:1,sz:26}),{before:200,keep:1}));
+    b.push(P(SRR.map(k=>R(k+': ',{b:1})+R((nm[k]||SRN[k])+'    ')).join('')));
+    b.push(P(R('Serve receive rules',{b:1,sz:26}),{before:200,keep:1}));
+    HV('sr_rules').forEach((t,i)=>b.push(P(R((i+1)+'.  ',{b:1})+R(t),{ind:300,after:40})));};
+  const calls=()=>{title('Setter calls and plays');
+    b.push(P(R('Set calls',{b:1,sz:26}),{keep:1}));b.push(P(R(HV('calls_intro'),{c:'56637B'}),{after:120}));
+    b.push(D.table([1900,1800,2900,3600],[['Call','Who','Where','Timing'].map(h=>P(R(h,{b:1,c:'FFFFFF'}),{after:0}))].concat(HV('calls').map(c=>[P(R(c.call,{b:1}),{after:0}),P(R(c.who),{after:0}),P(R(c.where),{after:0}),P(R(c.tempo),{after:0})])),{head:1}));
+    b.push(P(R('Plays',{b:1,sz:26}),{before:240,keep:1}));
+    b.push(D.table([2400,7800],[['Play','What happens'].map(h=>P(R(h,{b:1,c:'FFFFFF'}),{after:0}))].concat(HV('plays').map(c=>[P(R(c.name,{b:1}),{after:0}),P(R(c.desc),{after:0})])),{head:1}));};
+  const signals=async()=>{title('Setter hand signals');b.push(P(R(HV('sig_intro')),{after:160}));
+    const rows=[['Signal','Meaning'].map(h=>P(R(h,{b:1,c:'FFFFFF'}),{after:0}))];
+    for(const g of HV('signals')){const png=await svgPng(handSVG(g.sig,{exp:1,w:160}),160,Math.round(160*52/42));rows.push([P(D.img(png,0.55,0.68),{center:1,after:0})+P(R((SIGS.find(x=>x[0]===g.sig)||['',''])[1],{sz:16,c:'56637B'}),{center:1,after:0}),P(R(g.meaning,{b:1}),{after:0})])}
+    b.push(D.table([2000,8200],rows,{head:1}));};
+  const list=which==='all'?['perimeter','middle','rotational','sr','calls','signals']:[which==='defense'?ui.hdef:which];
+  for(let i=0;i<list.length;i++){if(i)b.push(D.brk());const k=list[i];
+    if(k==='sr')await sr();else if(k==='calls')calls();else if(k==='signals')await signals();else await defense(k)}
+  return D.build(b);
+}
+function viewHandouts(){
+  const tabs=[['defense','Defense'],['sr','Serve receive'],['calls','Setter calls & plays'],['signals','Hand signals']];
+  let h=`<section class="card"><div class="row spread"><h2>Player handouts</h2><div class="row"><button class="pri" data-act="hWord" data-v="one">Download this handout for Word</button><button data-act="hWord" data-v="all">Download all handouts</button></div></div>
+   <p class="small muted">Everything here is a starting point. Type player names, edit any text, and drag players or the white handle on a coverage area to change it. Changes save as you go.</p>
+   <div class="chips">${tabs.map(t=>chip('hv',t[0],t[1],ui.hv===t[0])).join('')}</div></section>`;
+  if(ui.hv==='defense'){const d=HV('def_'+ui.hdef),nm=HV('names');
+    h+=`<section class="card"><div class="chips">${DEFS.map(x=>chip('hdef',x[0],x[1],ui.hdef===x[0])).join('')}</div>
+     <div class="chips">${SITS.map(x=>chip('hsit',x[0],x[1],ui.hsit===x[0])).join('')}</div>
+     <div class="hgrid"><div class="stack">${courtSVG('def',d.pos[ui.hsit],nm,{hit:HIT[ui.hsit],label:'Defense diagram'})}
+       <label class="f small">Note for this situation<textarea data-hnote="${ui.hsit}">${esc(d.notes[ui.hsit]||'')}</textarea></label>
+       <div class="row"><button class="sm" data-act="hResetPos">Reset this diagram</button><button class="sm ghost" data-act="hResetDef">Reset all text and diagrams for this defense</button></div></div>
+      <div class="stack">${SLOTS.map(k=>`<div class="hslot"><div class="row"><span class="tag ${k[1]==='F'?'':'g'}">${k}</span><b class="small">${SLOTN[k]}</b><input type="text" data-hname="${k}" value="${esc(nm[k]||'')}" placeholder="Player name" aria-label="${SLOTN[k]} player name" style="flex:1;min-width:120px"></div><textarea data-hresp="${k}" aria-label="${SLOTN[k]} responsibility">${esc(d.resp[k]||'')}</textarea></div>`).join('')}
+       <p class="small muted">Names are shared by all three defenses.</p></div></div></section>`}
+  else if(ui.hv==='sr'){const rot=HV('sr_rot'),nm=HV('sr_names');
+    h+=`<section class="card"><div class="row spread"><div class="chips">${[1,2,3,4,5,6].map(r=>chip('hrot',r,'Rotation '+r,ui.hrot===r)).join('')}</div><button class="sm" data-act="hCopyRot">Copy this rotation to all six</button></div>
+     <p class="small muted">Each rotation starts from a basic three-passer shape. Drag players to match your lineup and check for overlaps.</p>
+     <div class="hgrid"><div class="stack">${courtSVG('sr',rot[ui.hrot],nm,{label:'Serve receive rotation '+ui.hrot})}<div class="row"><button class="sm" data-act="hResetPos">Reset this rotation</button></div></div>
+      <div class="stack"><b>Players</b>${SRR.map(k=>`<div class="row"><span class="tag ${k==='S'?'hi':['OH1','OH2','L'].includes(k)?'g':''}">${k}</span><span class="small" style="width:80px">${SRN[k]}</span><input type="text" data-hsrname="${k}" value="${esc(nm[k]||'')}" placeholder="Player name" aria-label="${SRN[k]} name" style="flex:1;min-width:120px"></div>`).join('')}
+       <label class="f">Serve receive rules (one per line)<textarea data-hlist="sr_rules" style="min-height:260px">${esc(HV('sr_rules').join('\n'))}</textarea></label>
+       <p class="small muted">Written from common Gold Medal Squared serve-receive teaching. Edit to match exactly how you coach it.</p></div></div></section>`}
+  else if(ui.hv==='calls'){const C=HV('calls'),PL=HV('plays');
+    h+=`<section class="card"><h3>Set calls</h3><label class="f">About these calls<textarea data-hcintro="1">${esc(HV('calls_intro'))}</textarea></label><div class="scroll"><table><tr><th>Call</th><th>Who</th><th>Where</th><th>Timing</th><th></th></tr>${C.map((c,i)=>`<tr>${['call','who','where','tempo'].map(k=>`<td${k==='tempo'?' style="width:34%"':k==='call'?' style="width:14%"':''}><textarea class="cell" rows="2" data-hrow="calls" data-i="${i}" data-k="${k}" aria-label="${k}">${esc(c[k])}</textarea></td>`).join('')}<td><button class="sm" data-act="hDel" data-v="calls:${i}">Delete</button></td></tr>`).join('')}</table></div><div class="row"><button data-act="hAdd" data-v="calls">Add a call</button></div></section>
+     <section class="card"><h3>Plays</h3><div class="scroll"><table><tr><th>Play</th><th>What happens</th><th></th></tr>${PL.map((c,i)=>`<tr><td style="width:28%"><input type="text" data-hrow="plays" data-i="${i}" data-k="name" value="${esc(c.name)}" aria-label="Play name" style="width:100%"></td><td><textarea class="cell" rows="2" data-hrow="plays" data-i="${i}" data-k="desc" aria-label="What happens">${esc(c.desc)}</textarea></td><td><button class="sm" data-act="hDel" data-v="plays:${i}">Delete</button></td></tr>`).join('')}</table></div><div class="row"><button data-act="hAdd" data-v="plays">Add a play</button></div></section>`}
+  else{const G=HV('signals');
+    h+=`<section class="card"><h3>Setter hand signals</h3><label class="f">How we signal<textarea data-hintro="1">${esc(HV('sig_intro'))}</textarea></label>
+     <div class="stack">${G.map((g,i)=>`<div class="row sigrow">${handSVG(g.sig)}<select data-hrow="signals" data-i="${i}" data-k="sig" aria-label="Signal">${SIGS.map(x=>`<option value="${x[0]}" ${x[0]===g.sig?'selected':''}>${x[1]}</option>`).join('')}</select><textarea class="cell" rows="2" data-hrow="signals" data-i="${i}" data-k="meaning" aria-label="Meaning" style="flex:1;min-width:160px">${esc(g.meaning)}</textarea><button class="sm" data-act="hDel" data-v="signals:${i}">Delete</button></div>`).join('')}</div>
+     <div class="row"><button data-act="hAdd" data-v="signals">Add a signal</button></div></section>`}
+  return h;
+};
+let drag=null;
+function svgPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return [q.x,q.y]}
+function redrawDg(svg){const dg=svg.dataset.dg,pos=dgPos(dg),fresh=document.createElement('div');
+  fresh.innerHTML=dg==='lu'?lineupSVG(ui.lrot,ui.lmode,pos):dg==='def'?courtSVG('def',pos,HV('names'),{hit:HIT[ui.hsit]}):courtSVG('sr',pos,HV('sr_names'));svg.innerHTML=fresh.firstChild.innerHTML}
+document.addEventListener('pointerdown',e=>{const svg=e.target.closest&&e.target.closest('svg[data-dg]');if(!svg)return;const t=e.target.closest('[data-p],[data-h]');if(!t)return;
+  e.preventDefault();drag={svg,k:t.dataset.p||t.dataset.h,mode:t.dataset.h?'size':'move'};dgPos(svg.dataset.dg,true);try{svg.setPointerCapture(e.pointerId)}catch(x){}});
+document.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();const q=svgPt(drag.svg,e),p=dgPos(drag.svg.dataset.dg,true)[drag.k];if(!p)return;
+  if(drag.mode==='move'){let nx=clamp(q[0],-0.4,9.4),ny=clamp(q[1],0.2,9.4);if(drag.svg.dataset.dg==='lu'&&ui.lmode==='sr'){const c=legalClamp(ui.lrot,dgPos('lu',true),drag.k,nx,ny);nx=c[0];ny=c[1]}p[0]=Math.round(nx*10)/10;p[1]=Math.round(ny*10)/10}
+  else{p[2]=Math.round(clamp(Math.abs(q[0]-p[0])/0.7071,0.3,4.5)*10)/10;p[3]=Math.round(clamp(Math.abs(q[1]-p[1])/0.7071,0.3,4.5)*10)/10}
+  redrawDg(drag.svg)});
+const endDrag=()=>{if(!drag)return;const lu=drag.svg.dataset.dg==='lu';drag=null;persist(lu?'lineup':'handouts');if(lu)render()};
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+
+/* ---------- lineup & rotations ---------- */
+const LROLES=['S','OH1','M1','RS','OH2','M2'];
+const LSTART={S:1,OH1:2,M1:3,RS:4,OH2:5,M2:6};
+const RLAB={S:'Setter',OH1:'Outside',OH2:'Outside',M1:'Middle',M2:'Middle',RS:'Right side',L:'Libero'};
+const ZHOME={4:1.5,3:4.5,2:7.5,5:1.5,6:4.5,1:7.5};
+const PAIR={4:5,3:6,2:1,5:4,6:3,1:2};
+const LMODES=[['sr','Serve receive'],['off','Offense'],['def','Defense']];
+const isFront=z=>z>=2&&z<=4;
+function zonesFor(rot){const k=(1-rot+6)%6,o={};LROLES.forEach(r=>{o[r]=((LSTART[r]-1-k)%6+6)%6+1});return o}
+function libRole(rot){const L=S.lineup;if(!L.useL||!L.slots.L)return null;return isFront(zonesFor(rot).M1)?'M2':'M1'}
+const shortRole=(r,rot)=>r===libRole(rot)?'L':r.replace(/\d/,'');
+const pById=id=>S.lineup.roster.find(x=>x.id===id);
+function roleName(r,rot){const L=S.lineup,p=pById(r===libRole(rot)?L.slots.L:L.slots[r]);return p?p.name:''}
+function legalize(P,z,pass){
+  const at={};for(const r in z)at[z[r]]=r;
+  for(let it=0;it<60;it++){let bad=false;
+    [[4,5],[3,6],[2,1]].forEach(fb=>{const fr=at[fb[0]],bk=at[fb[1]],F=P[fr],B=P[bk];if(B[1]<F[1]+0.35){bad=true;if(pass.has(fr)&&!pass.has(bk))B[1]=F[1]+0.45;else F[1]=B[1]-0.45;if(F[1]<0.3){F[1]=0.3;B[1]=Math.max(B[1],0.8)}}});
+    [[4,3,2],[5,6,1]].forEach(row=>{for(let i=0;i<2;i++){const a=at[row[i]],c=at[row[i+1]],A=P[a],C=P[c];if(C[0]<A[0]+0.35){bad=true;if(pass.has(a)&&!pass.has(c))C[0]=A[0]+0.45;else A[0]=C[0]-0.45;if(A[0]<0.2){A[0]=0.2;C[0]=Math.max(C[0],0.7)}}}});
+    for(const r in P){P[r][0]=Math.round(clamp(P[r][0],0.2,8.8)*10)/10;P[r][1]=Math.round(clamp(P[r][1],0.3,8.8)*10)/10}
+    if(!bad)break}
+  return P;
+}
+function srProblems(P,z){const at={},out=[];for(const r in z)at[z[r]]=r;
+  [[4,5],[3,6],[2,1]].forEach(fb=>{if(P[at[fb[1]]][1]<=P[at[fb[0]]][1]+0.15)out.push('Zone '+fb[1]+' must be behind zone '+fb[0])});
+  [[4,3,2],[5,6,1]].forEach(row=>{for(let i=0;i<2;i++)if(P[at[row[i+1]]][0]<=P[at[row[i]]][0]+0.15)out.push('Zone '+row[i]+' must be left of zone '+row[i+1])});
+  return out}
+function defaultLu(rot,mode){
+  const z=zonesFor(rot),P={},fr=r=>isFront(z[r]),OHf=fr('OH1')?'OH1':'OH2',OHb=OHf==='OH1'?'OH2':'OH1',Mf=fr('M1')?'M1':'M2',Mb=Mf==='M1'?'M2':'M1',sF=fr('S');
+  if(mode==='off'){P.S=[6.2,0.7];P[OHf]=[0.6,3.4];P[Mf]=[4,3];P.RS=sF?[7.6,6.8]:[8.4,3.4];P[OHb]=[4.5,6.8];P[Mb]=[2.4,7.6];return P}
+  if(mode==='def'){P[OHf]=[1.5,0.7];P[Mf]=[4.5,0.7];P[sF?'S':'RS']=[7.5,0.7];P[OHb]=[1.2,6];P[Mb]=[4.5,8];P[sF?'RS':'S']=[7.8,6];return P}
+  const pass=[OHf,OHb,Mb],lanes=[1.8,4.5,7.2];
+  pass.slice().sort((a,b)=>ZHOME[z[a]]-ZHOME[z[b]]||(fr(a)?-1:1)).forEach((r,i)=>{P[r]=[lanes[i],fr(r)?4.9:5.7]});
+  P[Mf]=[ZHOME[z[Mf]],0.7];P.RS=fr('RS')?[ZHOME[z.RS],0.7]:[ZHOME[z.RS],8.2];if(sF)P.S=[ZHOME[z.S],0.6];else{const at={};for(const r in z)at[z[r]]=r;const f=P[at[PAIR[z.S]]],zs=z.S;
+    const x=zs===1?Math.max(8.4,P[at[6]][0]+0.6):zs===5?Math.max(0.4,P[at[6]][0]-1.2):(P[at[5]][0]+P[at[1]][0])/2;
+    P.S=[x,Math.max(1.4,f[1]+0.8)]}
+  return legalize(P,z,new Set(pass));
+}
+function luPos(rot,mode,write){const L=S.lineup,st=L.pos[rot]&&L.pos[rot][mode];if(st)return st;const d=defaultLu(rot,mode);if(write)(L.pos[rot]=L.pos[rot]||{})[mode]=d;return d}
+function legalClamp(rot,P,role,x,y){
+  const z=zonesFor(rot),at={};for(const r in z)at[z[r]]=r;const zz=z[role],E=0.3;let x0=0.2,x1=8.8,y0=0.3,y1=8.8;
+  const row=isFront(zz)?[4,3,2]:[5,6,1],i=row.indexOf(zz);
+  if(i>0)x0=Math.max(x0,P[at[row[i-1]]][0]+E);if(i<2)x1=Math.min(x1,P[at[row[i+1]]][0]-E);
+  const c=P[at[PAIR[zz]]];if(isFront(zz))y1=Math.min(y1,c[1]-E);else y0=Math.max(y0,c[1]+E);
+  if(x0>x1||y0>y1)return [P[role][0],P[role][1]];
+  return [clamp(x,x0,x1),clamp(y,y0,y1)];
+}
+function courtBase(ff){return '<rect x="-0.6" y="-1.6" width="10.2" height="11.2" fill="#e3e9f2"/><rect x="0" y="-1.6" width="9" height="1.6" fill="#d3dbe7"/><rect x="0" y="0" width="9" height="9" fill="#f0dcb2" stroke="#ffffff" stroke-width="0.08"/><line x1="0" y1="3" x2="9" y2="3" stroke="#ffffff" stroke-width="0.06"/><line x1="-0.5" y1="0" x2="9.5" y2="0" stroke="#12203a" stroke-width="0.12"/>'+`<text x="9.45" y="-0.2" font-size="0.3" text-anchor="end" fill="#56637b"${ff}>NET</text><text x="0.12" y="2.85" font-size="0.26" fill="#8a7650"${ff}>10-FOOT LINE</text><text x="0.12" y="-1.25" font-size="0.28" fill="#56637b"${ff}>THEIR SIDE</text>`}
+function lineupSVG(rot,mode,P,o){
+  o=o||{};const ff=o.exp?' font-family="Arial, Helvetica, sans-serif"':'',z=zonesFor(rot);let s=courtBase(ff);
+  LROLES.forEach(r=>{const p=P[r];if(!p)return;const sr=shortRole(r,rot),col={S:'#b07800',OH:'#1c4fd6',M:'#6b3fb0',RS:'#b3261e',L:'#17754b'}[sr],nm=roleName(r,rot);
+    s+=`<g data-p="${r}" transform="translate(${p[0]} ${p[1]})"${o.exp?'':' style="cursor:grab"'}><circle r="0.44" fill="${col}" stroke="#ffffff" stroke-width="0.06"/><text y="0.1" font-size="0.28" font-weight="700" text-anchor="middle" fill="#ffffff"${ff}>${sr}</text>${mode==='sr'?`<circle cx="0.42" cy="-0.4" r="0.2" fill="#ffffff" stroke="#12203a" stroke-width="0.03"/><text x="0.42" y="-0.32" font-size="0.22" font-weight="700" text-anchor="middle" fill="#12203a"${ff}>${z[r]}</text>`:''}${nm?`<text y="0.86" font-size="0.32" font-weight="700" text-anchor="middle" fill="#12203a" stroke="#f0dcb2" stroke-width="0.1" paint-order="stroke"${ff}>${esc(nm)}</text>`:''}</g>`});
+  const attrs=o.exp?` xmlns="http://www.w3.org/2000/svg" width="${o.w}" height="${Math.round(o.w*11.2/10.2)}"`:` class="court" data-dg="lu" role="img" aria-label="Rotation ${rot} court"`;
+  return `<svg viewBox="-0.6 -1.6 10.2 11.2"${attrs}>${s}</svg>`;
+}
+const pchip=(p,inCell)=>`<span class="pchip ${ui.lsel===p.id?'sel':''}" data-chipid="${p.id}" tabindex="0">${p.num?`<b>${esc(p.num)}</b>`:''}<span class="pn">${esc(p.name)}</span><button class="x" data-act="${inCell?'lUn':'lDel'}" data-v="${p.id}" aria-label="${inCell?'Take out of the lineup':'Remove from roster'}">×</button></span>`;
+function viewLineup(){
+  const L=S.lineup,rot=ui.lrot,z=zonesFor(rot),at={},used=new Set(Object.values(L.slots)),lr=libRole(rot);for(const r in z)at[z[r]]=r;
+  const cell=zone=>{const role=at[zone],isL=role===lr,key=isL?'L':role,p=pById(L.slots[key]);
+    return `<div class="lcell ${isFront(zone)?'front':''}" data-drop="${key}" tabindex="0" aria-label="Zone ${zone}, ${RLAB[key]}"><div class="row spread"><span class="lz">${zone}</span><span class="lr">${isL?'Libero (for the middle)':RLAB[role]}</span></div>${p?pchip(p,1):'<span class="small muted">Drag a player here</span>'}</div>`};
+  let h=`<section class="card"><h2>Roster</h2>
+   <div class="rdrop" id="rdrop" data-drop="roster" data-filedrop="roster">Drop a roster file here (.csv, .xlsx or .txt), or <label class="linklike">choose a file<input type="file" id="rfile" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden></label>.</div>
+   <div class="row"><textarea id="rpaste" data-keep placeholder="Or type or paste names, one per line. A jersey number is optional: 12 Maya Smith" style="min-height:70px;flex:1"></textarea><button data-act="lAdd">Add players</button></div>
+   <div class="chipwrap" data-drop="roster">${L.roster.filter(p=>!used.has(p.id)).map(p=>pchip(p)).join('')||'<span class="small muted">'+(L.roster.length?'Everyone is in the lineup.':'No players yet.')+'</span>'}</div>
+   <p class="small muted">Drag a name into the lineup, or tap a name and then tap a spot. Drag a name back here to take it out of the lineup.</p></section>`;
+  h+=`<section class="card"><div class="row spread"><h2>Lineup</h2><span class="small muted">Game order: 1, 6, 5, 4, 3, 2</span></div>
+   <div class="chips">${[1,2,3,4,5,6].map(r=>chip('lrot',r,'Rotation '+r,rot===r)).join('')}</div>
+   <p class="small">Rotation ${rot}: setter in zone ${rot}. ${rot===1?'Fill this one in: setter 1, outside 2, middle 3, right side 4, outside 5, middle 6.':'Players rotated from your rotation 1 lineup.'}</p>
+   <div class="netbar"><span>NET</span></div>
+   <div class="lgrid">${[4,3,2,5,6,1].map(cell).join('')}</div>
+   <div class="row" style="margin-top:4px"><div class="lcell lib" data-drop="L" tabindex="0" aria-label="Libero"><span class="lr">Libero</span>${pById(L.slots.L)?pchip(pById(L.slots.L),1):'<span class="small muted">Drag a player here</span>'}</div>
+   <label class="row small"><input type="checkbox" id="luseL" ${L.useL?'checked':''}> Libero replaces the back-row middle</label></div></section>`;
+  const P=luPos(rot,ui.lmode),probs=ui.lmode==='sr'?srProblems(P,z):[];
+  h+=`<section class="card"><div class="row spread"><h2>Court</h2><div class="row"><button class="pri" data-act="lWord">Download all rotations for Word</button></div></div>
+   <div class="chips">${LMODES.map(m=>chip('lmode',m[0],m[1],ui.lmode===m[0])).join('')}</div>
+   <div class="hgrid"><div class="stack">${lineupSVG(rot,ui.lmode,P)}<div class="row"><button class="sm" data-act="lReset">Reset this rotation</button><button class="sm ghost" data-act="lResetAll">Reset all rotations for ${esc(LMODES.find(m=>m[0]===ui.lmode)[1].toLowerCase())}</button></div></div>
+    <div class="stack">${ui.lmode==='sr'?`<p>${probs.length?`<span class="tag b">Overlap</span> ${esc(probs.join('; '))}`:'<span class="tag g">Legal</span> No overlaps.'}</p><p class="small muted">Drag players to set your serve receive. A player can't be dragged out of rotation: each back-row player stays behind the front-row player in front of them, and each row keeps its left-to-right order. The small number on each player is their zone.</p>`:`<p class="small muted">${ui.lmode==='off'?'Where players go to attack after the pass: setter at target, hitters at the start of their approach.':'Base defense after the serve: front row switches to their blocking spots, back row to their digging spots.'} Drag anyone anywhere.</p>`}
+     <div class="stack small">${LROLES.map(r=>`<div class="row"><span class="tag">${shortRole(r,rot)}</span><span>${esc(roleName(r,rot)||'No player yet')}</span><span class="muted">· zone ${z[r]}</span></div>`).join('')}</div></div></div></section>`;
+  return h;
+}
+function parseRosterRows(rows){
+  const out=[];rows.forEach(r=>{const line=r.map(c=>String(c==null?'':c).trim()).filter(Boolean).join(' ');if(!line)return;
+    if(!/\d/.test(line)&&/^(name|player|first|last|roster|number|no\.?|#)\b/i.test(line))return;
+    const m=line.match(/(?:^|\s)#?(\d{1,2})(?=\s|$)/),num=m?m[1]:'';
+    const name=line.replace(m?m[0]:'',' ').replace(/[#,;|\t"]+/g,' ').replace(/\b(OH|MB|MH|RS|OPP|DS|LIB|Libero|Setter|Outside|Middle|Opposite)\b/gi,' ').replace(/\s+/g,' ').trim();
+    if(name&&/[a-z]/i.test(name))out.push({name,num})});
+  return out}
+function addRoster(rows){const have=new Set(S.lineup.roster.map(p=>p.name.toLowerCase()));let n=0;
+  parseRosterRows(rows).forEach(p=>{if(have.has(p.name.toLowerCase()))return;have.add(p.name.toLowerCase());S.lineup.roster.push({id:'p'+uid(),name:p.name,num:p.num});n++});
+  persist('lineup');render();toast(n?n+(n===1?' player':' players')+' added':'No new names found')}
+async function importRoster(file){const nm=file.name.toLowerCase();
+  try{if(/\.(xlsx|xls)$/.test(nm)){await loadXLSX();const wb=window.XLSX.read(await file.arrayBuffer(),{type:'array'});let rows=[];wb.SheetNames.forEach(sn=>{rows=rows.concat(window.XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false}))});addRoster(rows)}
+    else{const t=await file.text();addRoster(/\.(csv|tsv)$/.test(nm)?parseCSV(t):t.split(/\r?\n/).map(x=>[x]))}}catch(e){toast('Could not read that file. Try pasting the names instead.')}}
+function assignP(key,id){const L=S.lineup,prev=Object.keys(L.slots).find(k=>L.slots[k]===id),cur=L.slots[key];
+  if(prev&&prev!==key){if(cur)L.slots[prev]=cur;else delete L.slots[prev]}L.slots[key]=id;ui.lsel=null;persist('lineup');render()}
+function unassignP(id){const L=S.lineup;for(const k in L.slots)if(L.slots[k]===id)delete L.slots[k];ui.lsel=null;persist('lineup');render()}
+async function lineupDocx(){
+  const D=newDoc(),R=D.R,P=D.P,b=[],team=S.program.team?S.program.team+'  ·  ':'';
+  b.push(P(R('Lineup and rotations',{b:1,sz:40,c:'12203A'}),{after:0}));b.push(P(R(team+'Rotation 1: setter 1, outside 2, middle 3, right side 4, outside 5, middle 6',{c:'56637B'}),{after:160}));
+  const zs=zonesFor(1),rows=[['Zone','Role','Player'].map(x=>P(R(x,{b:1,c:'FFFFFF'}),{after:0}))];
+  LROLES.slice().sort((a,c)=>zs[a]-zs[c]).forEach(r=>rows.push([P(R(String(zs[r])),{after:0}),P(R(RLAB[r]),{after:0}),P(R(roleName(r,1)),{after:0})]));
+  if(pById(S.lineup.slots.L))rows.push([P(R('—'),{after:0}),P(R('Libero'),{after:0}),P(R(pById(S.lineup.slots.L).name),{after:0})]);
+  b.push(D.table([1200,2600,6400],rows,{head:1}));
+  for(const m of LMODES){b.push(D.brk());b.push(P(R(m[1]+' by rotation',{b:1,sz:40,c:'12203A'}),{after:0}));b.push(P(R(team+'In game order: 1, 6, 5, 4, 3, 2',{c:'56637B'}),{after:160}));
+    const cells=[];for(const r of [1,6,5,4,3,2]){const w=1000,png=await svgPng(lineupSVG(r,m[0],luPos(r,m[0]),{exp:1,w}),w,Math.round(w*11.2/10.2));cells.push(P(D.img(png,2.15,2.36),{center:1,after:20})+P(R('Rotation '+r+' (setter in zone '+r+')',{b:1}),{center:1,after:0}))}
+    b.push(D.table([3400,3400,3400],[cells.slice(0,3),cells.slice(3)],{plain:1}))}
+  return D.build(b);
+}
+let cd=null;
+const dropAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest?el.closest('[data-drop]'):null};
+document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('[data-chipid]');if(!c||e.target.closest('button'))return;const f=c.closest('[data-drop]');cd={id:c.dataset.chipid,x:e.clientX,y:e.clientY,el:c,g:null,from:f?f.dataset.drop:null,hot:null}});
+document.addEventListener('pointermove',e=>{if(!cd)return;if(!cd.g){if(Math.hypot(e.clientX-cd.x,e.clientY-cd.y)<6)return;cd.g=cd.el.cloneNode(true);cd.g.classList.add('dragghost');document.body.appendChild(cd.g)}
+  e.preventDefault();cd.g.style.left=e.clientX+'px';cd.g.style.top=e.clientY+'px';const t=dropAt(e.clientX,e.clientY);if(cd.hot!==t){if(cd.hot)cd.hot.classList.remove('hot');if(t)t.classList.add('hot');cd.hot=t}});
+document.addEventListener('pointerup',e=>{if(!cd)return;const c=cd;cd=null;
+  if(c.g){c.g.remove();if(c.hot)c.hot.classList.remove('hot');const t=dropAt(e.clientX,e.clientY);if(!t)return;if(t.dataset.drop==='roster'){if(c.from!=='roster')unassignP(c.id)}else assignP(t.dataset.drop,c.id);return}
+  if(ui.lsel&&ui.lsel!==c.id&&c.from&&c.from!=='roster')assignP(c.from,ui.lsel);else{ui.lsel=ui.lsel===c.id?null:c.id;render()}});
+document.addEventListener('pointercancel',()=>{if(cd&&cd.g)cd.g.remove();cd=null});
+document.addEventListener('click',e=>{if(!ui.lsel||ui.tab!=='lineup'||e.target.closest('[data-chipid],button,input,label,textarea'))return;const t=e.target.closest('[data-drop]');if(!t)return;if(t.dataset.drop==='roster')unassignP(ui.lsel);else assignP(t.dataset.drop,ui.lsel)});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||ui.tab!=='lineup')return;const c=e.target.closest&&e.target.closest('[data-chipid]');if(c&&e.target===c){e.preventDefault();ui.lsel=ui.lsel===c.dataset.chipid?null:c.dataset.chipid;render();const n=document.querySelector('[data-chipid="'+c.dataset.chipid+'"]');if(n)n.focus();return}
+  const t=e.target.closest&&e.target.closest('[data-drop]');if(t&&e.target===t&&ui.lsel){e.preventDefault();assignP(t.dataset.drop,ui.lsel)}});
+const hasFiles=e=>e.dataTransfer&&Array.from(e.dataTransfer.types||[]).includes('Files');
+function dropZone(e){const z=e.target.closest&&e.target.closest('[data-filedrop]');if(z)return z;
+  if(ui.tab==='schedule'||ui.tab==='calendar')return document.getElementById('sdrop')||document.body;if(ui.tab==='lineup')return document.getElementById('rdrop');return null}
+let dropHot=null;const setHot=z=>{if(dropHot===z)return;if(dropHot)dropHot.classList.remove('hot');dropHot=z;if(z)z.classList.add('hot');document.body.classList.toggle('filedrag',z===document.body)};
+document.addEventListener('dragover',e=>{if(!hasFiles(e)&&!(e.target.closest&&e.target.closest('[data-filedrop]')))return;e.preventDefault();const z=dropZone(e);if(e.dataTransfer)e.dataTransfer.dropEffect=z?'copy':'none';setHot(z)});
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)setHot(null)});
+document.addEventListener('dragend',()=>setHot(null));
+document.addEventListener('drop',e=>{const z=dropZone(e),files=hasFiles(e);if(files||z)e.preventDefault();setHot(null);if(!z)return;
+  const kind=z.dataset&&z.dataset.filedrop||(ui.tab==='lineup'?'roster':'schedule'),f=e.dataTransfer&&e.dataTransfer.files[0],t=!f&&e.dataTransfer&&e.dataTransfer.getData('text');
+  if(kind==='roster'){if(f)importRoster(f);else if(t)addRoster(t.split(/\r?\n/).map(x=>[x]));return}
+  if(ui.tab!=='schedule'){ui.tab='schedule';history.replaceState(null,'','#schedule')}
+  if(f)importFile(f);else if(t){const rows=t.split(/\r?\n/).map(parseLine).filter(Boolean);if(rows.length){ui.imp=rows;render()}else{render();toast('No dates found in what you dropped.')}}
+  else render()});
+
+function swapBlock(plan,i){
+  const b=plan.blocks[i],inPlan=plan.blocks.map(x=>x.id),skip=(b.skip||[]).concat([b.id]);
+  let cs=allDrills().filter(d=>d.c.indexOf(b.focus)>=0&&fb(d.id).rating!=='ban'&&!inPlan.includes(d.id)&&!skip.includes(d.id)&&(b.focus==='warm'||d.c[0]!=='warm')&&!d.closer&&(!d.tryout||plan.kind==='tryout')&&(!d.pre||plan.kind==='prematch'));
+  if(!cs.length){skip.length=0;cs=allDrills().filter(d=>d.c.indexOf(b.focus)>=0&&fb(d.id).rating!=='ban'&&!inPlan.includes(d.id)&&(b.focus==='warm'||d.c[0]!=='warm')&&(!d.tryout||plan.kind==='tryout'))}
+  if(!cs.length)return false;
+  cs.sort((x,y)=>(y.c[0]===b.focus)-(x.c[0]===b.focus)||y.g-x.g);
+  b.id=cs[0].id;b.skip=skip;delete b.note;delete b.every;return true;
+}
+
+/* ---------- schedule import ---------- */
+const MONTHS={jan:1,january:1,feb:2,february:2,mar:3,march:3,apr:4,april:4,may:5,jun:6,june:6,jul:7,july:7,aug:8,august:8,sep:9,sept:9,september:9,oct:10,october:10,nov:11,november:11,dec:12,december:12};
+const MRE='(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept|sep|oct|nov|dec)';
+function findDate(t){
+  let m;const ok=(mo,d)=>mo>=1&&mo<=12&&d>=1&&d<=31;
+  if((m=t.match(/\b(20\d\d)-(\d{1,2})-(\d{1,2})\b/))&&ok(+m[2],+m[3]))return{y:+m[1],m:+m[2],d:+m[3],raw:m[0]};
+  if((m=t.match(/\b(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{4}|\d{2}))?(?![\d:])/))&&ok(+m[1],+m[2])){let y=m[3]?+m[3]:null;if(y!=null&&y<100)y+=2000;return{y,m:+m[1],d:+m[2],raw:m[0]}}
+  if((m=t.match(new RegExp('\\b'+MRE+'\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:,?\\s*(20\\d\\d))?','i')))&&ok(1,+m[2]))return{y:m[3]?+m[3]:null,m:MONTHS[m[1].toLowerCase()],d:+m[2],raw:m[0]};
+  if((m=t.match(new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+'+MRE+'\\b\\.?(?:,?\\s*(20\\d\\d))?','i')))&&ok(1,+m[1]))return{y:m[3]?+m[3]:null,m:MONTHS[m[2].toLowerCase()],d:+m[1],raw:m[0]};
+  return null;
+}
+const TIME=/\b\d{1,2}:\d{2}\s*(?:[ap]\.?m\.?)?|\b\d{1,2}\s*[ap]\.?m\.?/i;
+function parseLine(t){
+  const d=findDate(t);if(!d)return null;
+  let rest=t.replace(d.raw,' ');const tm=rest.match(TIME);let time='';if(tm){time=tm[0].trim();rest=rest.replace(tm[0],' ')}
+  const low=rest.toLowerCase();let type='match';
+  if(/\b(no practice|off|rest day|no school|bye)\b/.test(low))type='off';
+  else if(/practice|tryout|training|open gym/.test(low))type='practice';
+  else if(/playoff|quarterfinal|semifinal|semi-final|championship|state |district|regional|sectional/.test(low))type='playoff';
+  else if(/tournament|tourney|invitational|invite|classic/.test(low))type='tournament';
+  else if(/scrimmage|jamboree/.test(low))type='scrimmage';
+  const ha=/(^|\s)(@|at)\s|\baway\b/i.test(rest)?'away':/\bhome\b|\bvs\.?(\s|$)/i.test(rest)?'home':'';
+  const opp=rest.replace(/\b(mon(day)?|tue(s|sday)?|wed(nesday)?|thu(r|rs|rsday)?|fri(day)?|sat(urday)?|sun(day)?)\b\.?/ig,' ').replace(/\b(vs\.?|versus|home|away|match|game|volleyball|varsity|jv)\b/ig,' ').replace(/(^|\s)(@|at)\s/ig,' ').replace(/[|,;\t"]+/g,' ').replace(/\s+/g,' ').replace(/^[\s\-–:.]+|[\s\-–:.]+$/g,'');
+  return{y:d.y,m:d.m,d:d.d,type,opp,time,ha,on:true};
+}
+function parseCSV(txt){const rows=[];let row=[],cur='',q=false;for(let i=0;i<txt.length;i++){const ch=txt[i];
+  if(q){if(ch==='"'){if(txt[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}
+  else if(ch==='"')q=true;else if(ch===','||ch==='\t'){row.push(cur);cur=''}else if(ch==='\n'){row.push(cur);rows.push(row);row=[];cur=''}else if(ch!=='\r')cur+=ch}
+  if(cur||row.length){row.push(cur);rows.push(row)}return rows}
+function parseRows(rows){
+  const out=[];if(!rows.length)return out;
+  const head=rows[0].map(x=>String(x||'').toLowerCase());const hasHead=head.some(h=>/date|day/.test(h))&&!findDate(rows[0].join(' '));
+  const col=re=>head.findIndex(h=>re.test(h));
+  const cO=hasHead?col(/opponent|vs|team|event|summary|title|description/):-1,cL=hasHead?col(/location|site|place|where|venue/):-1;
+  rows.slice(hasHead?1:0).forEach(r=>{
+    const cells=r.map(x=>String(x==null?'':x).trim());
+    const line=cells.filter((x,i)=>i!==cL).join(' | ');const p=parseLine(line);if(!p)return;
+    if(cO>=0&&cells[cO]){const o=cells[cO];if(/^(@|at\s)/i.test(o))p.ha='away';p.opp=o.replace(/^(@|at\s|vs\.?\s)/i,'').trim()}
+    if(cL>=0&&cells[cL]){p.loc=cells[cL];if(!p.ha&&/home/i.test(cells[cL]))p.ha='home'}
+    out.push(p)});
+  return out;
+}
+function parseICS(txt){
+  const lines=txt.replace(/\r?\n[ \t]/g,'').split(/\r?\n/),out=[];let cur=null;
+  lines.forEach(l=>{
+    if(l==='BEGIN:VEVENT')cur={};else if(l==='END:VEVENT'){if(cur&&cur.y){const p=parseLine(cur.y+'-'+cur.m+'-'+cur.d+' '+(cur.sum||''))||{y:cur.y,m:cur.m,d:cur.d,type:'match',opp:cur.sum||'',ha:'',on:true};p.time=cur.time||'';p.loc=cur.loc||'';out.push(p)}cur=null}
+    else if(cur){let m;
+      if(m=l.match(/^DTSTART[^:]*:(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/)){
+        if(m[7]){const dt=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));cur.y=dt.getFullYear();cur.m=dt.getMonth()+1;cur.d=dt.getDate();cur.time=dt.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}
+        else{cur.y=+m[1];cur.m=+m[2];cur.d=+m[3];if(m[4]){const h=+m[4];cur.time=((h+11)%12+1)+':'+m[5]+(h<12?' AM':' PM')}}}
+      else if(m=l.match(/^SUMMARY[^:]*:(.*)$/))cur.sum=m[1].replace(/\\([,;])/g,'$1');
+      else if(m=l.match(/^LOCATION[^:]*:(.*)$/))cur.loc=m[1].replace(/\\([,;])/g,'$1').replace(/\\n/g,', ');}
+  });return out;
+}
+function loadXLSX(){return new Promise((res,rej)=>{if(window.XLSX)return res();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>res();s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)})}
+const isImg=f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name);
+function loadOCR(){return new Promise((res,rej)=>{if(window.Tesseract)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=()=>res();s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)})}
+const PHOTO_PROMPT=y=>`This image is a photo or screenshot of a volleyball team's season schedule. List every dated event in it.
+Reply with only a JSON array, one object per event, in the order shown:
+[{"date":"2027-09-03","opponent":"Londonderry","time":"5:30 PM","homeAway":"home","location":"","type":"match"}]
+Rules: "date" is YYYY-MM-DD; if the schedule shows no year, use ${y} for August–December and ${y+1} for January–July. "homeAway" is "home", "away" or "" (an @ or "at" before the opponent means away; "vs" means home). "type" is one of match, tournament, playoff, scrimmage, practice, off. "opponent" is the other team or the event name, without "vs", "@" or "at". Use "" for anything not shown. Leave out rows with no date. If the image is not a schedule, reply [].`;
+async function readPhoto(file){
+  let sm=null;try{sm=window.claude&&window.claude.use?await window.claude.use('sample'):null}catch(e){}
+  if(sm){let lim=null;try{lim=await sm.limits()}catch(e){}
+    if(lim&&lim.images){
+      if(lim.images.mediaTypes&&lim.images.mediaTypes.indexOf(file.type)<0){toast('That photo type can\'t be read. Take a screenshot of it, or save it as a JPEG or PNG.');return null}
+      try{const y=+ui.impYear||new Date().getFullYear(),a=await sm.json(PHOTO_PROMPT(y),{images:[file]});
+        if(!Array.isArray(a))return[];
+        return a.map(o=>{const m=String(o&&o.date||'').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(!m)return null;
+          const t=String(o.type||'').toLowerCase(),ha=String(o.homeAway||'').toLowerCase();
+          return{y:+m[1],m:+m[2],d:+m[3],type:TYPES.indexOf(t)>=0?t:'match',opp:String(o.opponent||'').slice(0,80),time:String(o.time||'').slice(0,20),ha:ha==='home'||ha==='away'?ha:'',loc:String(o.location||'').slice(0,80),on:true}}).filter(Boolean)}
+      catch(e){const c=e&&e.code;
+        if(c==='rate_limited'){toast('Claude is busy right now. Try the photo again in a minute.');return null}
+        if(c==='image_rejected'){toast('That photo couldn\'t be read. Try a smaller or clearer photo.');return null}
+        if(c==='invalid_json'||c==='empty_completion'||c==='refused'){toast('No schedule found in that photo. Try a clearer, straight-on photo.');return null}
+        if(c==='cancelled')return null;
+        /* not allowed or unavailable: fall through to on-device reading */}}}
+  try{await loadOCR()}catch(e){toast(window.claude?'Allow Claude to read photos for this page, or paste the schedule as text.':'Reading photos needs an internet connection the first time. Or paste the schedule as text.');return null}
+  const r=await window.Tesseract.recognize(file,'eng',{logger:m=>{if(m.status==='recognizing text'){ui.photoPct=Math.round(m.progress*100);const el=document.getElementById('photostat');if(el)el.textContent='Reading the photo… '+ui.photoPct+'%'}}});
+  const txt=String(r.data.text||''),yr=txt.match(/\b(20[2-9]\d)\b/);if(yr)ui.impYear=+yr[1];
+  return txt.split(/\r?\n/).map(parseLine).filter(Boolean);
+}
+async function importPhoto(file){
+  if(ui.photoBusy)return;ui.photoBusy=true;ui.photoPct=0;render();
+  let rows=null;try{rows=await readPhoto(file)}catch(e){toast('Could not read that photo. Try a clearer photo, or paste the schedule as text.')}
+  ui.photoBusy=false;
+  if(rows&&!rows.length)toast('No dates found in that photo. Try a clearer, straight-on photo.');
+  if(rows&&rows.length){ui.imp=rows;ui.impPhoto=1}
+  render();
+}
+async function importFile(file){
+  if(isImg(file))return importPhoto(file);
+  const name=file.name.toLowerCase();let rows=[];ui.impPhoto=0;
+  try{
+    if(/\.(xlsx|xls)$/.test(name)){await loadXLSX();const wb=window.XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
+      wb.SheetNames.forEach(sn=>{const r=window.XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,dateNF:'yyyy-mm-dd'});rows=rows.concat(parseRows(r))})}
+    else if(/\.pdf$/.test(name)){toast('PDFs can\'t be read here. Copy the schedule text and paste it below.');return}
+    else{const txt=await file.text();rows=/BEGIN:VCALENDAR/.test(txt)?parseICS(txt):/\.(csv|tsv)$/.test(name)?parseRows(parseCSV(txt)):txt.split(/\r?\n/).map(parseLine).filter(Boolean)}
+  }catch(e){toast('Could not read that file. Try pasting the schedule as text.');return}
+  if(!rows.length){toast('No dates found in that file. Try pasting the schedule as text.');return}
+  ui.imp=rows;render();
+}
+const impDate=r=>{const y=r.y||ui.impYear;return y+'-'+String(r.m).padStart(2,'0')+'-'+String(r.d).padStart(2,'0')};
+
+/* ---------- views ---------- */
+const chip=(act,v,label,on,cls,extra)=>`<button class="chip ${on?'on':''} ${cls||''}" data-act="${act}" data-v="${esc(v)}" ${extra||''} aria-pressed="${on?'true':'false'}">${esc(label)}</button>`;
+const clock=(start,off)=>{if(!start){return Math.floor(off/60)+':'+String(off%60).padStart(2,'0')}const a=start.split(':').map(Number),t=a[0]*60+a[1]+off,h=Math.floor(t/60)%24;return ((h+11)%12+1)+':'+String(t%60).padStart(2,'0')};
+const V={handouts:viewHandouts,lineup:viewLineup};
+
+V.today=function(){
+  const date=ui.date,c=ctxFor(date),P=S.program,plan=S.plans[date],K=KIND[c.kind];
+  let sub=[];
+  if(c.matchToday)sub.push('Match today '+evName(c.matchToday)+(c.matchToday.time?' at '+c.matchToday.time:''));
+  if(c.next)sub.push((c.daysTo===1?'Tomorrow: ':c.daysTo+' days until ')+evName(c.next));
+  if(c.prev&&c.since<=6)sub.push((c.since===1?'Yesterday: ':c.since+' days since ')+evName(c.prev));
+  if(!c.hasSched)sub.push('No schedule loaded yet');
+  let h=`<section class="card"><div class="daybar">
+    <button data-act="day" data-v="-1" aria-label="Previous day">‹</button>
+    <h2>${esc(fmt(date))}${date===TODAY?' <span class="tag n">Today</span>':''}</h2>
+    <input type="date" id="datepick" value="${date}" aria-label="Pick a date">
+    <button data-act="day" data-v="1" aria-label="Next day">›</button></div>
+    <div class="row"><span class="tag ${K[2]}">${K[0]}</span><span class="muted small">${esc(sub.join(' · '))}</span></div>
+    ${K[1]?`<p>${K[1]}</p>`:''}</section>`;
+  if(!P.setupDone&&!plan)h+=`<section class="card call"><h3>Start with how your program plays</h3><p>Ten quick questions about your offense, defense, blocking and serving so every plan fits what you teach. It takes about two minutes, and you can change answers any time.</p><div class="row"><a href="#program"><button class="pri">Answer program questions</button></a>${c.hasSched?'':'<a href="#schedule"><button>Upload schedule</button></a>'}</div></section>`;
+  if(c.kind==='match'||c.kind==='off'){
+    return h+`<section class="card"><h3>${c.kind==='match'?'No practice plan on match day':'Rest day'}</h3><p class="muted">${c.kind==='match'?'After the match, come back and I will ask how it went so the next practice fixes what showed up.':'Nothing scheduled.'}</p><div class="row"><button data-act="force">Plan a practice for this day anyway</button></div></section>`;
+  }
+  const R=seasonRange();
+  if(!plan&&!ui.force[date]&&date>=R.start&&date<=R.end&&(!c.cd||c.cd.type==='none'))
+    return h+`<section class="card"><h3>No practice on the calendar</h3><p class="muted">This day has no practice in the season calendar.</p><div class="row"><button class="pri" data-act="calAddPrac" data-v="${date}">Add a practice on this day</button><button data-act="force">Plan one anyway</button></div></section>`;
+  if(c.needDeb&&!plan)return h+debriefCard(c);
+  if(plan&&!ui.rebuild)return h+planView(plan,c);
+  // check-in
+  const ck=CHECKS.map(x=>({x,last:(P.checkins[x.id]||{}).date||''})).filter(o=>!o.last||diff(o.last,date)>=14).sort((a,b)=>a.last<b.last?-1:1)[0];
+  const start=ui.keep.ci_start!=null?'':(dayStart(date)||(c.prac&&c.prac.time?to24(c.prac.time):''));
+  const pj=projectSeason()[date],T=pj&&pj.topics,dn=dayNote(date);
+  h+=`<section class="card"><div class="eyebrow">Before I build it</div><h3>Practice check-in</h3>
+   ${T&&T.length?`<div class="q"><b>On the calendar for this day</b><div>${T.map(t=>`<div class="topic">${topicTag(t)}<span class="x">${esc(t.t)}</span></div>`).join('')}</div><div class="row"><button class="ghost" data-act="calEdit" data-v="${date}">Edit on the calendar</button></div></div>`:''}
+   ${dn?`<p class="note">${esc(dn)}</p>`:''}
+   ${c.deb?`<p class="small muted">Using your debrief from ${esc(evName(c.prev))} (${esc(fmtS(c.prev.date))}).</p>`:''}
+   <div class="grid2">
+    <label class="f">Minutes available<input type="number" id="ci_min" data-keep min="30" max="240" step="5" value="${P.minutes}"></label>
+    <label class="f">Players today<input type="number" id="ci_players" data-keep min="3" max="40" value="${P.players}"></label>
+    <label class="f">Start time (optional)<input type="time" id="ci_start" data-keep value="${esc(start)}"></label>
+   </div>
+   <div class="q"><b>How is the team physically?</b><div class="chips">${[['fresh','Fresh'],['normal','Normal'],['tired','Tired or banged up']].map(o=>chip('ci1',o[0],o[1],ui.ci.energy===o[0],'','data-g="energy"')).join('')}</div></div>
+   <div class="q"><b>Anything that has to get in today?</b><div class="chips">${FKEYS.map(f=>chip('ciN',f,FOCUS[f],ui.ci.extra.includes(f),'','data-g="extra"')).join('')}</div></div>
+   ${c.next&&c.daysTo<=3?`<div class="q"><b>What do we know about ${esc(c.next.opp||'the next opponent')}?</b><div class="chips">${OPP.map(o=>chip('ciN',o[0],o[1],ui.ci.opp.includes(o[0]),'','data-g="opp"')).join('')}</div></div>`:''}
+   ${ck?`<div class="q"><b>Program check: ${esc(ck.x.q)}</b><div class="chips">${ck.x.o.map(o=>chip('ci1',ck.x.id+':'+o[0],o[1],ui.ci.pq===ck.x.id+':'+o[0],'','data-g="pq"')).join('')}</div></div>`:''}
+   <label class="f">Note for today (optional)<input type="text" id="ci_note" data-keep placeholder="Example: two starters out, picture day at 4:30"></label>
+   <div class="row"><button class="pri big" data-act="build">Build practice plan</button>${plan?'<button data-act="cancelRebuild">Keep current plan</button>':''}</div></section>`;
+  return h;
+};
+function to24(t){const m=String(t).match(/(\d{1,2})(?::(\d{2}))?\s*([ap])?/i);if(!m)return'';let h=+m[1];const ap=(m[3]||'').toLowerCase();if(ap==='p'&&h<12)h+=12;if(ap==='a'&&h===12)h=0;if(!ap&&h<8)h+=12;return String(h).padStart(2,'0')+':'+(m[2]||'00')}
+function debriefCard(c){
+  const d=ui.deb;
+  return `<section class="card call"><div class="eyebrow">Match debrief</div><h3>How did it go ${esc(evName(c.prev))}?</h3>
+   <p class="small">${esc(fmt(c.prev.date))}. Your answers decide what this practice works on.</p>
+   <div class="q"><b>Result</b><div class="row"><div class="chips">${[['W','Win'],['L','Loss']].map(o=>chip('deb1',o[0],o[1],d.result===o[0],o[0]==='W'?'g':'b')).join('')}</div><input type="text" id="deb_sets" data-keep placeholder="Sets, e.g. 3-1" size="12" aria-label="Set score"></div></div>
+   <div class="q"><b>Rate each area</b><div class="scroll"><table>${FKEYS.map(f=>`<tr><td>${FOCUS[f]}</td><td><div class="chips">${RATE.map(r=>chip('debRate',f+':'+r[0],r[1],(d.rate[f]||3)===r[0],r[2])).join('')}</div></td></tr>`).join('')}</table></div></div>
+   <div class="q"><b>Where did we lose most of our points?</b><div class="chips">${LOST.map(l=>chip('debN',l[0],l[1],d.lost.includes(l[0]),'w','data-g="lost"')).join('')}</div></div>
+   <div class="q"><b>Any rotations we got stuck in?</b><div class="chips">${[1,2,3,4,5,6].map(n=>chip('debN',n,'Rotation '+n,d.stuck.includes(n),'w','data-g="stuck"')).join('')}</div></div>
+   <label class="f">What worked that we should keep doing?<textarea id="deb_keep" data-keep></textarea></label>
+   <label class="f">Anything else from the match?<textarea id="deb_notes" data-keep></textarea></label>
+   <div class="row"><button class="pri big" data-act="saveDeb" data-v="${c.prev.date}">Save and plan practice</button><button class="ghost" data-act="skipDeb" data-v="${c.prev.date}">Skip the debrief</button></div></section>`;
+}
+function planView(plan,c){
+  const tot=plan.blocks.reduce((s,b)=>s+b.min,0);let off=0;
+  const head=(plan.top||[]).map(f=>FOCUS[f]).slice(0,2).join(' and ');
+  let h=`<section class="card"><div class="row spread"><div class="stack"><div class="eyebrow">${KIND[plan.kind]?KIND[plan.kind][0]:'Practice'} · ${tot} minutes · ${plan.players} players</div>
+    <h3>${plan.kind==='tryout'?'Tryouts: '+esc(((plan.topics||[])[0]||{}).t||'evaluation'):head?'Focus: '+esc(head):'Balanced practice'}</h3>${(plan.topics||[]).length&&plan.kind!=='tryout'?`<div class="small">${plan.topics.map(t=>topicTag(t)+' '+esc(t.t)).join(' &nbsp; ')}</div>`:''}${plan.note?`<p class="small muted">${esc(plan.note)}</p>`:''}</div>
+    <div class="row"><button class="pri" data-act="word" data-v="${plan.date}">Download for Word</button><button data-act="copy">Copy as text</button>${window.claude?'':'<button data-act="download" id="dlbtn">Print</button>'}<button data-act="rebuild">Rebuild</button></div></div>
+   <p class="hint">Click a drill and press <kbd>Space</kbd> for another similar drill, or pick any drill under "Replace with".</p>
+   <ol class="plan">`;
+  plan.blocks.forEach((b,i)=>{
+    const d=byId(b.id);if(!d){off+=b.min;return}
+    const f=fb(d.id),inst=b.install&&allInst().find(x=>x.id===b.install);
+    h+=`<li class="blk ${f.rating==='ban'?'banned':''}" tabindex="0" data-blk="${i}" aria-label="${esc(d.n)}. Press space for another similar drill."><div class="blk-time"><b>${clock(plan.start,off)}</b><span>${b.min} min</span></div><div class="blk-body">
+      <div class="blk-head"><h3>${esc(d.n)}</h3><span class="tag">${FOCUS[b.focus]||''}</span>${inst?'<span class="tag hi">Install</span>':''}${f.everyday?'<span class="tag n">Every day</span>':''}${f.rating==='great'?'<span class="tag g">Works for us</span>':''}${f.rating==='meh'?'<span class="tag w">Did not work well</span>':''}${f.rating==='ban'?'<span class="tag b">Not running again</span>':''}</div>
+      ${(b.why||[]).length?`<p class="why">Why today: ${esc(b.why.join(' · '))}</p>`:''}
+      ${b.note?`<p class="note">${esc(b.note)}</p>`:''}
+      <p class="pi"><b>Purpose</b>${esc(d.w)}</p>
+      <p class="pi"><b>What we hope to improve</b>${esc(d.u)}</p>
+      <details id="det_${i}"><summary>How to run it</summary><ol>${(d.h||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${d.s?`<p><b>Score it:</b> ${esc(d.s)}</p>`:''}</details>
+      <p class="small"><a href="${esc(link(d))}" target="_blank" rel="noopener">${fb(d.id).link||d.link?'Open your link for this drill':'Watch how to run it (video search)'} ↗</a></p>
+      ${inst?`<div class="q"><b class="small">${esc(inst.n)}: where are we now?</b><div class="chips">${STAT.map((s,k)=>chip('inst',inst.id+':'+k,s,ist(inst.id)===k,k===3?'g':k===2?'w':'')).join('')}</div></div>`:''}
+      <div class="acts"><button class="sm" data-act="min" data-i="${i}" data-v="-5" aria-label="5 minutes shorter">−5</button><button class="sm" data-act="min" data-i="${i}" data-v="5" aria-label="5 minutes longer">+5</button><button class="sm" data-act="swap" data-i="${i}">Swap drill</button><button class="sm" data-act="up" data-i="${i}" aria-label="Move earlier">↑</button><button class="sm" data-act="rm" data-i="${i}">Remove</button><button class="sm ${f.everyday?'pri':''}" data-act="every" data-v="${d.id}">${f.everyday?'Running every day':'Run every day'}</button></div>
+      <label class="replace"><span class="muted">Replace with</span>${replaceSelect(plan,i,b)}</label>
+      <div class="acts"><span class="small muted">How did it go?</span>${chip('rate',d.id+':great','Worked great',f.rating==='great','g')}${chip('rate',d.id+':meh','Did not work well',f.rating==='meh','w')}${chip('rate',d.id+':ban','Never run again',f.rating==='ban','b')}</div>
+      ${f.rating?`<input type="text" data-fbnote="${d.id}" value="${esc(f.note||'')}" placeholder="What happened? (saved with this drill)" aria-label="Note about this drill">`:''}
+    </div></li>`;off+=b.min;
+  });
+  h+=`</ol><p class="small muted">Water goes inside the transitions. End time: ${clock(plan.start,off)}${plan.start?'':' elapsed'}.</p>
+   <div class="row">${plan.done?'<span class="tag g">Practice logged</span><span class="small muted">Rate the drills above so the next plan learns from today.</span>':'<button class="pri" data-act="done">Practice is done, log it</button>'}</div>${plan.done?reviewBlock(plan):''}</section>`;
+  return h;
+}
+
+function reviewBlock(plan){
+  const r=Object.assign({needs:[],better:[],notes:''},plan.review),fs=[...new Set(plan.blocks.map(b=>b.focus).filter(f=>FKEYS.indexOf(f)>=0))];
+  return `<div class="q" style="border-top:3px solid var(--hi);padding-top:14px"><div class="eyebrow">Feeds the next practice</div><b>How did practice go?</b>
+   <div class="scroll"><table>${fs.map(f=>`<tr><td>${FOCUS[f]}</td><td><div class="chips">${chip('rv',f+':better','Got better',r.better.includes(f),'g')}${chip('rv',f+':needs','Still needs work',r.needs.includes(f),'w')}</div></td></tr>`).join('')}</table></div>
+   <label class="f">Notes for next practice<textarea id="rv_notes" data-rvnote="${plan.date}" placeholder="Example: rotation 4 still overlapping, middles late on the slide">${esc(r.notes)}</textarea></label>
+   <p class="small muted">Saved as you go. "Still needs work" items carry over to the next practice on the calendar.</p></div>`;
+}
+V.calendar=function(){
+  const C=S.calendar,m=projectSeason(),R=seasonRange(),all=Object.values(m),cnt=t=>all.filter(x=>x.type===t).length,hasGames=events().some(isMatch);
+  if(!ui.calMonth)ui.calMonth=(TODAY>=R.start&&TODAY<=R.end?TODAY:R.start).slice(0,7);
+  const ym=ui.calMonth.split('-').map(Number),first=new Date(ym[0],ym[1]-1,1,12),pad=first.getDay(),nd=new Date(ym[0],ym[1],0).getDate();
+  const months=[];let yy=+R.start.slice(0,4),mm=+R.start.slice(5,7);const ey=+R.end.slice(0,4),em=+R.end.slice(5,7);
+  while((yy<ey||(yy===ey&&mm<=em))&&months.length<14){months.push(yy+'-'+String(mm).padStart(2,'0'));if(++mm>12){mm=1;yy++}}
+  let h=`<section class="card"><div class="row spread"><h2>Season calendar</h2><span class="small muted">${esc(fmtS(R.start))} to ${esc(fmtS(R.end))}</span></div>
+   <div class="row small"><span class="tag hi">${cnt('tryout')} tryout ${cnt('tryout')===1?'day':'days'}</span><span class="tag">${cnt('practice')} ${cnt('practice')===1?'practice':'practices'}</span><span class="tag n">${cnt('game')} ${cnt('game')===1?'game':'games'}</span></div>
+   ${hasGames?'':`<p class="note">No games are on the calendar yet, so every weekday shows a practice. Load your schedule on the Schedule tab or tap a day to add a game. Practices come off game days, and a Sunday practice appears before every Monday game.</p>`}
+   <p class="small muted">Every practice is already filled in with what I expect you will cover: tryouts, then the system installs, then match prep and fixes after each game. Tap a day to change it, add your own items, or download that day's plan for Word.</p>
+   <details id="calset"><summary>Season settings</summary><div class="grid2" style="margin-top:10px">
+    <label class="f">First tryout day<input type="date" data-calset="tryoutStart" value="${esc(C.tryoutStart)}"></label>
+    <label class="f">Number of tryout days<input type="number" data-calset="tryoutDays" min="0" max="7" value="${C.tryoutDays}"></label>
+    <label class="f">Last day of season<input type="date" data-calset="seasonEnd" value="${esc(C.seasonEnd)}"></label>
+    <label class="f">Practice start time<input type="time" data-calset="start" value="${esc(C.start)}"></label></div>
+    <p class="small muted">Leave the last day blank to run through the end of October or your last game, whichever is later.</p>
+    <label class="row small"><input type="checkbox" data-calset="sunday" ${C.sunday?'checked':''}> Practice on Sunday when there is a game on Monday</label></details></section>`;
+  h+=`<section class="card"><div class="cal-head"><button data-act="calMonth" data-v="-1" aria-label="Previous month">‹</button><h3>${esc(first.toLocaleDateString('en-US',{month:'long',year:'numeric'}))}</h3><button data-act="calMonth" data-v="1" aria-label="Next month">›</button></div>
+   <div class="chips">${months.map(x=>chip('calMonthSet',x,pd(x+'-01').toLocaleDateString('en-US',{month:'short'}),x===ui.calMonth)).join('')}</div>
+   <div class="cal">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="cal-dow">${d}</div>`).join('')}`;
+  for(let i=0;i<pad;i++)h+='<div></div>';
+  for(let dd=1;dd<=nd;dd++){const d=ui.calMonth+'-'+String(dd).padStart(2,'0'),x=m[d]||{date:d,type:'none'},lab=calLabel(x),pl=S.plans[d];
+    h+=`<button class="cal-cell t-${x.type} ${pl&&pl.done?'done':''} ${ui.calSel===d?'sel':''} ${d===TODAY?'today':''}" data-act="calSel" data-v="${d}" aria-label="${esc(fmt(d)+(lab.l?': '+lab.l:''))}"><span class="cal-n">${dd}</span>${lab.l?`<span class="cal-pill"><span class="l">${esc(lab.l)}</span><span class="s">${esc(lab.s)}</span></span>`:''}${x.topics?`<span class="cal-t">${esc(x.topics.map(t=>(t.k==='review'?'Review: ':t.k==='install'?'Install: ':'')+t.t).join(' · '))}</span>`:x.type==='game'&&x.game.time?`<span class="cal-t">${esc(x.game.time)}</span>`:''}</button>`}
+  h+=`</div><div class="legend"><span class="tag hi">Tryouts</span><span class="tag">Practice</span><span class="tag g">Practice done</span><span class="tag" style="background:var(--accent);color:var(--accent-ink)">Game</span><span>Tap any day to open it.</span></div></section>`;
+  if(ui.calSel)h+=calDayCard(ui.calSel,m);
+  return h;
+};
+function calDayCard(d,m){
+  const x=m[d]||{date:d,type:'none'},C=S.calendar,o=C.days[d]||{},plan=S.plans[d],isP=x.type==='practice'||x.type==='tryout';
+  let h=`<section class="card" id="calday"><div class="row spread"><div class="stack"><div class="eyebrow">${esc(calLabel(x).l||(x.type==='none'?'No practice':''))}</div><h3>${esc(fmt(d))}</h3></div><button class="ghost" data-act="calSel" data-v="">Close</button></div>`;
+  if(x.type==='game')h+=`<div class="row"><b>${esc(evName(x.game))}</b>${x.game.time?`<span class="muted">${esc(x.game.time)}</span>`:''}<button class="sm" data-act="calRmGame" data-v="${x.game.id}">Remove game</button></div><p class="small muted">No practice on game days. The next practice opens with a short debrief of this match, and your answers decide what it works on.</p>`;
+  else h+=`<div class="q"><b>Practice this day?</b><div class="chips">${x.type==='tryout'?chip('calType','','Tryouts',true):chip('calType','practice','Practice',x.type==='practice')}${chip('calType','none','No practice',!isP)}${o.type?chip('calType','','Back to the default',false):''}</div></div>`;
+  if(isP){const T=x.topics||[];
+    h+=`<div class="grid2"><label class="f">Start time<input type="time" data-calday="time" value="${esc(o.time||C.start||'')}"></label></div>
+     <div class="q"><b>What we will cover ${x.auto?'<span class="tag n">Suggested</span>':'<span class="tag g">Edited by you</span>'}</b><div>${T.map((t,i)=>`<div class="topic">${topicTag(t)}<span class="x">${esc(t.t)}</span>${x.type==='tryout'?'':`<button class="sm" data-act="calTopicRm" data-v="${i}">Remove</button>`}</div>`).join('')||'<p class="muted small">Nothing yet. Add an item below.</p>'}</div></div>`;
+    if(x.type!=='tryout')h+=`<div class="row"><select id="ct_f" data-keep aria-label="Skill area">${FKEYS.concat(['sys']).map(f=>`<option value="${f}">${FOCUS[f]}</option>`).join('')}</select><input type="text" id="ct_t" data-keep placeholder="Add an item, e.g. fix rotation 4 overlap" style="flex:1;min-width:180px" aria-label="Item to cover"><button data-act="calTopicAdd">Add</button></div>`;
+    h+=`<label class="f">Notes for this day<textarea data-calday="notes" placeholder="Example: gym until 4:30, two players at a college visit">${esc(o.notes||'')}</textarea></label>`;
+    const p=plan||buildPlan(d,defaultArgs(d,x.topics));
+    h+=`<div class="q"><b>${plan?(plan.done?'Practice plan (done)':'Practice plan'):'What the practice would look like'}</b><ol class="stack small" style="margin:0;padding-left:20px">${p.blocks.map(b=>{const dr=byId(b.id);return dr?`<li>${esc(dr.n)} <span class="muted">· ${b.min} min</span></li>`:''}).join('')}</ol>${plan&&!x.auto?'<p class="small muted">The plan was built before your latest changes. Open it and choose Rebuild to use them.</p>':''}</div>
+     <div class="row"><button class="pri" data-act="goto" data-v="${d}">${plan?'Open practice plan':'Build practice plan'}</button><button data-act="word" data-v="${d}">Download for Word</button>${!x.auto&&x.type!=='tryout'?'<button class="ghost" data-act="calReset">Reset to suggested</button>':''}</div>`;
+  }
+  if(x.type!=='game')h+=`<div class="q"><b>Add a game on this day</b><div class="row"><input type="text" id="cg_opp" data-keep placeholder="Opponent" aria-label="Opponent"><select id="cg_ha" data-keep aria-label="Home or away"><option value="home">Home</option><option value="away">Away</option></select><input type="text" id="cg_time" data-keep placeholder="5:30 PM" size="8" aria-label="Game time"><button data-act="calAddGame">Add game</button></div></div>`;
+  return h+'</section>';
+}
+function replaceSelect(plan,i,b){
+  const inPlan=plan.blocks.map(x=>x.id),ok=d=>fb(d.id).rating!=='ban'&&!inPlan.includes(d.id)&&(!d.tryout||plan.kind==='tryout');
+  const sim=allDrills().filter(d=>ok(d)&&d.c.indexOf(b.focus)>=0),rest=allDrills().filter(d=>ok(d)&&d.c.indexOf(b.focus)<0);
+  const groups={};rest.forEach(d=>{(groups[d.c[0]]=groups[d.c[0]]||[]).push(d)});
+  const opt=d=>`<option value="${d.id}">${esc(d.n)}${fb(d.id).rating==='great'?' ★':''}</option>`;
+  return `<select data-replace="${i}" aria-label="Replace this drill"><option value="">Choose a drill…</option>${sim.length?`<optgroup label="Similar: ${esc(FOCUS[b.focus]||'')}">${sim.map(opt).join('')}</optgroup>`:''}${Object.keys(groups).map(f=>`<optgroup label="${esc(FOCUS[f]||f)}">${groups[f].map(opt).join('')}</optgroup>`).join('')}</select>`;
+}
+V.schedule=function(){
+  const ev=events();
+  let h=`<section class="card"><h2>Season schedule</h2><p class="muted">Drop in a CSV or a photo of your schedule, or paste it. You review everything before it is added.</p>
+   <div class="rdrop sdrop" id="sdrop" data-filedrop="schedule">${ui.photoBusy?'<b id="photostat" role="status">Reading the photo…</b><br>This can take up to a minute.':`<b>Drag your schedule here: a CSV file or a photo</b><br>A picture or screenshot of the printed schedule works. Spreadsheets and calendar files too.<div class="row" style="justify-content:center;margin-top:10px"><label class="btn">Choose a file<input type="file" id="file" accept=".csv,.tsv,.txt,.ics,.xlsx,.xls,image/*" hidden></label><label class="btn">Take a photo<input type="file" id="file2" accept="image/*" capture="environment" hidden></label></div>`}</div>
+   <label class="f">Or paste it here<textarea id="paste" data-keep placeholder="9/3 vs Londonderry 5:30pm&#10;9/5 @ Salem 6pm&#10;9/12 Tournament at Concord"></textarea></label>
+   <div class="row"><button class="pri" data-act="parsePaste">Read pasted schedule</button><button data-act="addEvent">Add one event</button>${ev.length?'':'<button class="ghost" data-act="sample">Try it with a sample schedule</button>'}</div>`;
+  if(ui.addEvent)h+=`<div class="grid2"><label class="f">Date<input type="date" id="ne_date" data-keep value="${ui.date}"></label><label class="f">Type<select id="ne_type" data-keep>${TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label><label class="f">Opponent or name<input type="text" id="ne_opp" data-keep></label><label class="f">Time<input type="text" id="ne_time" data-keep placeholder="5:30 PM"></label><label class="f">Home or away<select id="ne_ha" data-keep><option value="">—</option><option>home</option><option>away</option></select></label></div><div class="row"><button class="pri" data-act="saveEvent">Add event</button></div>`;
+  h+=`</section>`;
+  if(ui.imp){
+    const noYear=ui.imp.some(r=>!r.y);
+    h+=`<section class="card call"><h3>Review ${ui.imp.length} events found</h3>${ui.impPhoto?'<p class="small"><span class="tag">From a photo</span> Check each date and opponent against the photo before adding.</p>':''}${noYear?`<label class="f" style="max-width:220px">Some dates have no year. Use:<input type="number" id="impYear" value="${ui.impYear}" min="2020" max="2100"></label>`:''}
+     <div class="scroll"><table><tr><th>Add</th><th>Date</th><th>Type</th><th>Opponent or name</th><th>Time</th></tr>${ui.imp.map((r,i)=>`<tr><td><input type="checkbox" data-imp="${i}" data-k="on" ${r.on?'checked':''} aria-label="Include"></td><td>${esc(fmtS(impDate(r)))}</td><td><select data-imp="${i}" data-k="type" aria-label="Type">${TYPES.map(t=>`<option ${t===r.type?'selected':''}>${t}</option>`).join('')}</select></td><td><input type="text" data-imp="${i}" data-k="opp" value="${esc((r.ha==='away'&&(r.type==='match'||r.type==='scrimmage')?'@ ':'')+r.opp)}" aria-label="Opponent"></td><td>${esc(r.time||'')}</td></tr>`).join('')}</table></div>
+     <div class="row"><button class="pri" data-act="commitImp">Add to schedule</button><button data-act="cancelImp">Cancel</button></div></section>`;
+  }
+  if(ev.length){
+    const sample=ev.some(e=>e.sample);
+    h+=`<section class="card"><div class="row spread"><h3>${ev.length} events</h3>${sample?'<button data-act="rmSample">Remove sample events</button>':''}</div><div class="scroll"><table><tr><th>Date</th><th>Type</th><th>Event</th><th>Time</th><th></th></tr>
+    ${ev.map(e=>`<tr><td>${esc(fmtS(e.date))}${e.date===TODAY?' <span class="tag n">Today</span>':''}</td><td><span class="tag ${isMatch(e)?'':'n'}">${esc(e.type)}</span></td><td>${esc(isMatch(e)?evName(e):(e.opp||''))}${e.sample?' <span class="tag w">Sample</span>':''}${S.debriefs[e.date]&&!S.debriefs[e.date].skipped?' <span class="tag g">Debriefed</span>':''}</td><td>${esc(e.time||'')}</td><td><div class="row"><button class="sm" data-act="goto" data-v="${e.date}">Open day</button><button class="sm" data-act="rmEvent" data-v="${e.id}" aria-label="Delete event">Delete</button></div></td></tr>`).join('')}</table></div></section>`;
+  }
+  return h;
+};
+
+V.drills=function(){
+  const ds=allDrills().filter(d=>ui.filter==='all'||(ui.filter==='every'?fb(d.id).everyday:ui.filter==='ban'?fb(d.id).rating==='ban':d.c.includes(ui.filter)));
+  const cnt=k=>allDrills().filter(d=>k==='every'?fb(d.id).everyday:fb(d.id).rating===k).length;
+  let h=`<section class="card"><div class="row spread"><h2>Drill library</h2><button class="pri" data-act="toggleAdd">${ui.addDrill?'Close':'Add your own drill'}</button></div>
+   <p class="muted">Mark the drills you run every day and tell me how each one goes. Great drills come up more often, weak ones less, and banned drills never get scheduled.</p>
+   <div class="row small"><span class="tag n">${cnt('every')} every day</span><span class="tag g">${cnt('great')} work great</span><span class="tag w">${cnt('meh')} did not work well</span><span class="tag b">${cnt('ban')} not running again</span></div>`;
+  if(ui.addDrill)h+=`<div class="grid2"><label class="f">Drill name<input type="text" id="nd_n" data-keep></label><label class="f">Main focus<select id="nd_c" data-keep>${['warm'].concat(FKEYS,['sys']).map(f=>`<option value="${f}">${FOCUS[f]}</option>`).join('')}</select></label><label class="f">Minutes<input type="number" id="nd_m" data-keep value="10" min="3" max="45"></label><label class="f">Link to video or write-up<input type="url" id="nd_l" data-keep placeholder="https://"></label></div>
+    <label class="f">Purpose: why do we run it?<textarea id="nd_w" data-keep></textarea></label><label class="f">What do we hope to improve?<textarea id="nd_u" data-keep></textarea></label><label class="f">How to run it (one step per line)<textarea id="nd_h" data-keep></textarea></label>
+    <div class="row"><label class="row small"><input type="checkbox" id="nd_e" data-keep> Run it every day</label><button class="pri" data-act="saveDrill">Save drill</button></div>`;
+  h+=`<div class="chips">${[['all','All'],['every','Every day']].concat(['warm'].concat(FKEYS,['sys']).map(f=>[f,FOCUS[f]]),[['ban','Not running again']]).map(o=>chip('filter',o[0],o[1],ui.filter===o[0])).join('')}</div><div>`;
+  ds.forEach(d=>{const f=fb(d.id);
+    h+=`<div class="drill ${f.rating==='ban'?'banned':''}"><div class="blk-head"><h3>${esc(d.n)}</h3>${d.c.slice(0,3).map(c=>`<span class="tag">${FOCUS[c]}</span>`).join('')}<span class="tag n">${d.m} min</span>${d.custom?'<span class="tag hi">Yours</span>':''}${f.runs?`<span class="small muted">Run ${f.runs}×</span>`:''}</div>
+     <p class="pi"><b>Purpose</b>${esc(d.w)}</p><p class="pi"><b>What we hope to improve</b>${esc(d.u)}</p>
+     <details id="dd_${d.id}"><summary>How to run it</summary><ol>${(d.h||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${d.s?`<p><b>Score it:</b> ${esc(d.s)}</p>`:''}
+       <label class="f small">Your own link for this drill (replaces the video search)<input type="url" data-fblink="${d.id}" value="${esc(f.link||d.link||'')}" placeholder="https://"></label></details>
+     <p class="small"><a href="${esc(link(d))}" target="_blank" rel="noopener">${f.link||d.link?'Open your link':'Watch how to run it (video search)'} ↗</a></p>
+     <div class="acts"><button class="sm ${f.everyday?'pri':''}" data-act="every" data-v="${d.id}">${f.everyday?'Running every day':'Run every day'}</button>${chip('rate',d.id+':great','Worked great',f.rating==='great','g')}${chip('rate',d.id+':meh','Did not work well',f.rating==='meh','w')}${chip('rate',d.id+':ban','Never run again',f.rating==='ban','b')}${d.custom?`<span class="sep"></span><button class="sm" data-act="rmDrill" data-v="${d.id}">Delete</button>`:''}</div>
+     ${f.rating?`<input type="text" data-fbnote="${d.id}" value="${esc(f.note||'')}" placeholder="What happened? (saved with this drill)" aria-label="Note about this drill">`:''}</div>`;
+  });
+  if(!ds.length)h+=`<p class="muted">No drills in this group yet.</p>`;
+  return h+`</div></section>`;
+};
+
+V.systems=function(){
+  const all=allInst(),groups=[...new Set(all.map(i=>i.g))],ready=all.filter(i=>ist(i.id)===3).length;
+  let h=`<section class="card"><h2>Systems to put in</h2><p class="muted">Everything the team needs installed: serve receive, offense, defense, blocking, coverage. Plans schedule the next item on install days and bring back anything marked "needs work".</p>
+   <div class="row"><span class="stat">${ready}/${all.length}</span><span class="muted">match ready</span></div></section>`;
+  groups.forEach(g=>{h+=`<section class="card"><h3>${esc(g)}</h3>${all.filter(i=>i.g===g).map(i=>{const d=byId(i.d),hint=instHint(i);return `<div class="stack"><div class="row"><b>${esc(i.n)}</b>${hint?`<span class="tag n">${esc(hint)}</span>`:''}${i.custom?`<button class="sm" data-act="rmInst" data-v="${i.id}">Delete</button>`:''}</div>${d?`<span class="small muted">Installed with: ${esc(d.n)}</span>`:''}<div class="chips">${STAT.map((s,k)=>chip('inst',i.id+':'+k,s,ist(i.id)===k,k===3?'g':k===2?'w':'')).join('')}</div></div>`}).join('')}</section>`});
+  h+=`<section class="card"><h3>Add your own</h3><div class="grid2"><label class="f">What needs to go in?<input type="text" id="ni_n" data-keep placeholder="Example: slide attack for the middle"></label><label class="f">Area<select id="ni_f" data-keep>${FKEYS.map(f=>`<option value="${f}">${FOCUS[f]}</option>`).join('')}</select></label></div><div class="row"><button class="pri" data-act="saveInst">Add system</button></div></section>`;
+  return h;
+};
+
+V.program=function(){
+  const P=S.program;
+  let h=`<section class="card"><h2>How our program plays</h2><p class="muted">Plans are built around these answers. Change them whenever the team changes.</p>
+   <div class="grid2"><label class="f">Team name<input type="text" data-prog="team" value="${esc(P.team)}"></label><label class="f">Usual practice length (minutes)<input type="number" data-prog="minutes" value="${P.minutes}" min="30" max="240" step="5"></label><label class="f">Players at a typical practice<input type="number" data-prog="players" value="${P.players}" min="3" max="40"></label></div>
+   ${PQ.map(q=>`<div class="q"><b>${q.q}</b><div class="chips">${q.o.map(o=>chip('prog',q.k+'|'+o,o,P[q.k]===o)).join('')}</div></div>`).join('')}
+   <div class="q"><b>What are our top priorities this season? (up to 3)</b><div class="chips">${FKEYS.map(f=>chip('prio',f,FOCUS[f],P.priorities.includes(f))).join('')}</div></div>
+   <label class="f">Anything else about how we want to play?<textarea data-prog="notes">${esc(P.notes)}</textarea></label>
+   <div class="row">${P.setupDone?'<span class="tag g">Saved</span>':'<button class="pri big" data-act="progDone">Done, take me to today</button>'}</div></section>
+  <section class="card"><h3>How plans follow Gold Medal Squared ideas</h3>
+   <ul class="stack" style="margin:0;padding-left:20px">
+    <li><b>The game teaches the game.</b> Drills look like volleyball: the ball crosses the net and starts from a serve or a live contact wherever possible.</li>
+    <li><b>Random over blocked.</b> Reps are mixed and read-based, not the same toss to the same spot.</li>
+    <li><b>Whole skills.</b> Players pass, set and hit in sequence instead of isolating pieces.</li>
+    <li><b>Serve and pass first.</b> Every practice has scored serving and serve receive.</li>
+    <li><b>Keep score.</b> Every drill has a goal or a winner.</li>
+    <li><b>Many contacts.</b> Small groups and short lines.</li>
+   </ul>
+   <p class="small muted">Set to "Strictly" above, low game-like drills are left out. This planner is independent and is not affiliated with Gold Medal Squared. Their own material is at <a href="https://www.goldmedalsquared.com" target="_blank" rel="noopener">goldmedalsquared.com</a>.</p></section>`;
+  const cks=CHECKS.filter(x=>P.checkins[x.id]);
+  if(cks.length)h+=`<section class="card"><h3>Your latest program check answers</h3>${cks.map(x=>{const a=P.checkins[x.id],o=x.o.find(y=>y[0]===a.ans);return `<div class="stack"><span class="small muted">${esc(x.q)}</span><div class="row"><b>${esc(o?o[1]:a.ans)}</b><span class="small muted">${esc(fmtS(a.date))}</span><button class="sm" data-act="reask" data-v="${x.id}">Ask me again</button></div></div>`}).join('')}</section>`;
+  return h;
+};
+
+V.season=function(){
+  const dates=Object.keys(S.plans).sort().reverse(),mins={};let total=0;
+  dates.forEach(d=>S.plans[d].blocks.forEach(b=>{if(b.focus!=='warm'){mins[b.focus]=(mins[b.focus]||0)+b.min;total+=b.min}}));
+  const debs=Object.keys(S.debriefs).filter(d=>!S.debriefs[d].skipped).sort().reverse();
+  const max=Math.max(1,...Object.values(mins));
+  let h=`<section class="card"><h2>Season so far</h2><div class="grid2"><div class="stack"><span class="stat">${dates.length}</span><span class="muted">practices planned</span></div><div class="stack"><span class="stat">${debs.length}</span><span class="muted">matches debriefed</span></div><div class="stack"><span class="stat">${Object.values(S.drills.fb).filter(f=>f.rating).length}</span><span class="muted">drills rated</span></div><div class="stack"><span class="stat">${allInst().filter(i=>ist(i.id)===3).length}/${allInst().length}</span><span class="muted">systems match ready</span></div></div></section>`;
+  if(!dates.length)return h+`<section class="card"><h3>Nothing logged yet</h3><p class="muted">Build your first plan on the Today tab. Training minutes by skill, match debriefs and past plans collect here as the season goes on.</p></section>`;
+  h+=`<section class="card"><h3>Training minutes by skill</h3>${FKEYS.concat(['sys']).filter(f=>mins[f]).sort((a,b)=>mins[b]-mins[a]).map(f=>`<div class="bar"><span>${FOCUS[f]}</span><i style="width:${Math.round(mins[f]/max*100)}%"></i><span>${mins[f]} min</span></div>`).join('')}
+   ${FKEYS.filter(f=>!mins[f]).length?`<p class="small muted">Not trained yet: ${FKEYS.filter(f=>!mins[f]).map(f=>FOCUS[f].toLowerCase()).join(', ')}.</p>`:''}</section>`;
+  if(debs.length)h+=`<section class="card"><h3>Match debriefs</h3>${debs.map(d=>{const x=S.debriefs[d],e=events().find(v=>v.date===d&&isMatch(v));const bad=Object.keys(x.rate||{}).filter(f=>x.rate[f]<=2).map(f=>FOCUS[f]);return `<div class="stack"><div class="row"><b>${esc(fmtS(d))} ${esc(evName(e))}</b>${x.result?`<span class="tag ${x.result==='W'?'g':'b'}">${x.result==='W'?'Win':'Loss'} ${esc(x.sets||'')}</span>`:''}</div>${bad.length?`<span class="small">Needed work: ${esc(bad.join(', '))}</span>`:''}${x.keep?`<span class="small muted">Keep: ${esc(x.keep)}</span>`:''}${x.notes?`<span class="small muted">${esc(x.notes)}</span>`:''}</div>`}).join('')}</section>`;
+  h+=`<section class="card"><h3>Past plans</h3><div class="scroll"><table><tr><th>Date</th><th>Day</th><th>Focus</th><th></th></tr>${dates.map(d=>{const p=S.plans[d];return `<tr><td>${esc(fmtS(d))}</td><td>${KIND[p.kind]?KIND[p.kind][0]:''}${p.done?' <span class="tag g">Logged</span>':''}</td><td>${esc((p.top||[]).map(f=>FOCUS[f]).join(', ')||'Balanced')}</td><td><div class="row"><button class="sm" data-act="goto" data-v="${d}">Open</button><button class="sm" data-act="rmPlan" data-v="${d}">Delete</button></div></td></tr>`}).join('')}</table></div></section>`;
+  return h;
+};
+
+/* ---------- render ---------- */
+function render(){
+  const v=$('#view');needRender=false;
+  v.querySelectorAll('[data-keep]').forEach(el=>{ui.keep[el.id]=el.type==='checkbox'?el.checked:el.value});
+  const open=[...v.querySelectorAll('details[open][id]')].map(d=>d.id);
+  v.innerHTML=V[ui.tab]();
+  v.querySelectorAll('[data-keep]').forEach(el=>{if(el.id in ui.keep){if(el.type==='checkbox')el.checked=ui.keep[el.id];else el.value=ui.keep[el.id]}});
+  open.forEach(id=>{const d=document.getElementById(id);if(d)d.open=true});
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+ui.tab));
+  $('#teamname').textContent=S.program.team||'';
+}
+function softRender(){const a=document.activeElement;if(a&&$('#view').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){needRender=true;return}render()}
+function route(){const t=(location.hash||'').slice(1);ui.tab=V[t]?t:'calendar';render();window.scrollTo(0,0)}
+const go=t=>{if(location.hash==='#'+t)route();else location.hash=t};
+const val=id=>{const el=document.getElementById(id);return el?(el.type==='checkbox'?el.checked:el.value):(ui.keep[id]!=null?ui.keep[id]:'')};
+const clearKeep=p=>{Object.keys(ui.keep).forEach(k=>{if(k.indexOf(p)===0)delete ui.keep[k]});document.querySelectorAll('[data-keep]').forEach(el=>{if(el.id.indexOf(p)===0){if(el.type==='checkbox')el.checked=false;else el.value=''}})};
+const tog=(arr,v)=>{const i=arr.indexOf(v);if(i>=0)arr.splice(i,1);else arr.push(v)};
+const curPlan=()=>S.plans[ui.date];
+const savePlan=()=>{persist('plans/'+ui.date);render()};
+
+function planText(plan){
+  let off=0;const L=['PRACTICE PLAN: '+fmt(plan.date)+(S.program.team?' · '+S.program.team:''),(KIND[plan.kind]?KIND[plan.kind][0]:'')+' · '+plan.blocks.reduce((s,b)=>s+b.min,0)+' min · Focus: '+((plan.top||[]).map(f=>FOCUS[f]).join(', ')||'balanced'),''];
+  plan.blocks.forEach(b=>{const d=byId(b.id);if(!d)return;
+    L.push(clock(plan.start,off)+'  ('+b.min+' min)  '+d.n+'  ['+(FOCUS[b.focus]||'')+']');
+    if(b.note)L.push('   NOTE: '+b.note);
+    L.push('   Purpose: '+d.w,'   Improve: '+d.u);(d.h||[]).forEach((s,i)=>L.push('   '+(i+1)+'. '+s));
+    if(d.s)L.push('   Score it: '+d.s);L.push('   How to run it: '+link(d),'');off+=b.min});
+  return L.join('\n');
+}
+function planHTML(plan){
+  let off=0;const rows=plan.blocks.map(b=>{const d=byId(b.id);if(!d)return'';const r=`<tr><td class="t">${clock(plan.start,off)}<br><small>${b.min} min</small></td><td><h3>${esc(d.n)} <small>${esc(FOCUS[b.focus]||'')}</small></h3>${b.note?`<p><b>Note:</b> ${esc(b.note)}</p>`:''}<p><b>Purpose:</b> ${esc(d.w)}</p><p><b>Improve:</b> ${esc(d.u)}</p><ol>${(d.h||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${d.s?`<p><b>Score it:</b> ${esc(d.s)}</p>`:''}<p><a href="${esc(link(d))}">How to run it</a></p></td></tr>`;off+=b.min;return r}).join('');
+  return `<!doctype html><html><head><meta charset="utf-8"><title>Practice plan ${plan.date}</title><style>body{font:14px/1.4 Arial,sans-serif;max-width:800px;margin:24px auto;padding:0 16px;color:#111}h1{margin:0 0 4px}h3{margin:0 0 4px}small{color:#555;font-weight:normal}table{border-collapse:collapse;width:100%}td{border-top:1px solid #bbb;padding:10px 8px;vertical-align:top}td.t{width:70px;font-weight:bold;font-size:16px}p{margin:3px 0}ol{margin:4px 0;padding-left:20px}tr{break-inside:avoid}</style></head><body><h1>Practice plan: ${esc(fmt(plan.date))}</h1><p>${esc(S.program.team||'')} · ${KIND[plan.kind]?KIND[plan.kind][0]:''} · ${plan.blocks.reduce((s,b)=>s+b.min,0)} minutes · Focus: ${esc((plan.top||[]).map(f=>FOCUS[f]).join(', ')||'balanced')}</p><table>${rows}</table></body></html>`;
+}
+
+/* ---------- actions ---------- */
+const A={
+  day(v){ui.date=addDays(ui.date,+v);ui.rebuild=false;render()},
+  goto(v){ui.date=v;ui.rebuild=false;go('today')},
+  force(){ui.force[ui.date]=true;render()},
+  ci1(v,el){ui.ci[el.dataset.g]=ui.ci[el.dataset.g]===v&&el.dataset.g==='pq'?'':v;render()},
+  ciN(v,el){tog(ui.ci[el.dataset.g],v);render()},
+  build(){
+    const P=S.program,a={minutes:clamp(Math.round(+val('ci_min')||P.minutes),30,240),players:clamp(+val('ci_players')||P.players,3,40),start:val('ci_start')||'',energy:ui.ci.energy,extra:ui.ci.extra.slice(),opp:ui.ci.opp.slice(),note:String(val('ci_note')||'').trim()};
+    let nudge='';
+    if(ui.ci.pq){const p=ui.ci.pq.split(':'),id=p[0],ans=p[1];P.checkins[id]={date:ui.date,ans};
+      if(id==='mix')P.tune.mix=ans==='more_play'?1:ans==='more_reps'?-1:0;
+      if(id==='len')P.tune.len=ans==='short'?-1:ans==='long'?1:0;
+      if(id==='risk')P.tune.risk=ans==='errors'?1:ans==='safe'?-1:0;
+      if(id==='score')P.tune.fresh=ans==='flat'?1:0;
+      if(id==='sys'&&ans==='no')nudge='Plan built. Update the Program tab so the next one fits better.';
+      persist('program');ui.ci.pq=''}
+    S.plans[ui.date]=buildPlan(ui.date,a);ui.rebuild=false;ui.ci.extra=[];ui.ci.opp=[];clearKeep('ci_');
+    persist('plans/'+ui.date);render();toast(nudge||'Plan built for '+fmtS(ui.date));
+  },
+  rebuild(){ui.rebuild=true;const p=curPlan();if(p){ui.keep.ci_min=p.minutes;ui.keep.ci_players=p.players;ui.keep.ci_start=p.start}render()},
+  cancelRebuild(){ui.rebuild=false;render()},
+  deb1(v){ui.deb.result=ui.deb.result===v?'':v;render()},
+  debRate(v){const p=v.split(':');ui.deb.rate[p[0]]=+p[1];render()},
+  debN(v,el){tog(ui.deb[el.dataset.g],el.dataset.g==='stuck'?+v:v);render()},
+  saveDeb(v){S.debriefs[v]={result:ui.deb.result,sets:String(val('deb_sets')).trim(),rate:Object.assign({},ui.deb.rate),lost:ui.deb.lost.slice(),stuck:ui.deb.stuck.slice().sort(),keep:String(val('deb_keep')).trim(),notes:String(val('deb_notes')).trim(),saved:TODAY};
+    ui.deb={result:'',rate:{},lost:[],stuck:[]};clearKeep('deb_');persist('debriefs/'+v);render();toast('Debrief saved. It shapes the next practices.')},
+  skipDeb(v){S.debriefs[v]={skipped:true};persist('debriefs/'+v);render()},
+  min(v,el){const p=curPlan(),b=p.blocks[+el.dataset.i];b.min=Math.max(3,b.min+ +v);savePlan()},
+  swap(v,el){const p=curPlan();if(swapBlock(p,+el.dataset.i))savePlan();else toast('No other drill available for that focus. Add one on the Drills tab.')},
+  up(v,el){const p=curPlan(),i=+el.dataset.i;if(i>0){const t=p.blocks[i];p.blocks[i]=p.blocks[i-1];p.blocks[i-1]=t;savePlan()}},
+  rm(v,el){curPlan().blocks.splice(+el.dataset.i,1);savePlan()},
+  every(v){const on=!fb(v).everyday;setFb(v,{everyday:on});render();toast(on?'Added to every practice from now on':'No longer in every practice')},
+  rate(v){const p=v.split(':'),cur=fb(p[0]).rating;setFb(p[0],{rating:cur===p[1]?'':p[1]});render();if(cur!==p[1])toast({great:'Noted. It will come up more often.',meh:'Noted. It will come up less often.',ban:'Got it. That drill will not be scheduled again.'}[p[1]])},
+  done(){const p=curPlan();p.done=true;toast('Practice logged. Tell me below how it went.');p.blocks.forEach(b=>{const f=fb(b.id);S.drills.fb[b.id]=Object.assign({},f,{runs:(f.runs||0)+1,last:p.date})});persist('drills');savePlan();toast('Practice logged')},
+  async copy(){const t=planText(curPlan());try{await navigator.clipboard.writeText(t);toast('Plan copied')}catch(e){toast('Copy is blocked here. Use "Save printable file" instead.')}},
+  async download(){let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}
+    if(!dl){if(window.claude){toast('Saving files is not available in this view. Use "Copy as text".');return}
+      const w=window.open('','_blank');if(!w){toast('Allow pop-ups to print, or use "Copy as text".');return}
+      w.document.write(planHTML(curPlan()));w.document.close();w.focus();setTimeout(()=>w.print(),300);return}
+    try{await dl.save({filename:'practice-plan-'+ui.date+'.html',data:planHTML(curPlan())});toast('Saved. Open the file and print it.')}catch(e){if(!e||e.code!=='declined')toast('Could not save the file here. Use "Copy as text".')}},
+  inst(v){const p=v.split(':');S.installs.status[p[0]]=+p[1];persist('installs');render()},
+  saveInst(){const n=String(val('ni_n')).trim();if(!n){toast('Name the system first');return}const f=val('ni_f')||'sys';S.installs.custom.push({id:'ci_'+uid(),g:'Your additions',n,f,d:'',custom:1});clearKeep('ni_n');persist('installs');render()},
+  rmInst(v){S.installs.custom=S.installs.custom.filter(i=>i.id!==v);delete S.installs.status[v];persist('installs');render()},
+  prog(v){const i=v.indexOf('|'),k=v.slice(0,i),o=v.slice(i+1);S.program[k]=S.program[k]===o?'':o;persist('program');render()},
+  prio(v){const a=S.program.priorities;if(!a.includes(v)&&a.length>=3){toast('Pick up to three. Remove one first.');return}tog(a,v);persist('program');render()},
+  progDone(){S.program.setupDone=true;persist('program');go('today')},
+  reask(v){delete S.program.checkins[v];persist('program');render();toast('I will ask again on the next plan')},
+  filter(v){ui.filter=v;render()},
+  toggleAdd(){ui.addDrill=!ui.addDrill;render()},
+  saveDrill(){const n=String(val('nd_n')).trim();if(!n){toast('Give the drill a name');return}
+    const c=val('nd_c')||'pass',l=String(val('nd_l')).trim();
+    const d={id:'c_'+uid(),n,c:[c],m:clamp(+val('nd_m')||10,3,45),g:3,i:2,p:1,custom:1,w:String(val('nd_w')).trim()||'Added by the coaching staff.',u:String(val('nd_u')).trim()||FOCUS[c],h:String(val('nd_h')).split(/\n/).map(s=>s.trim()).filter(Boolean),s:'',link:/^https?:\/\//i.test(l)?l:''};
+    S.drills.custom.push(d);if(val('nd_e'))S.drills.fb[d.id]={everyday:true};clearKeep('nd_');ui.addDrill=false;persist('drills');render();toast('Drill added to your library')},
+  rmDrill(v){S.drills.custom=S.drills.custom.filter(d=>d.id!==v);delete S.drills.fb[v];persist('drills');render()},
+  parsePaste(){ui.impPhoto=0;const rows=String(val('paste')).split(/\r?\n/).map(parseLine).filter(Boolean);if(!rows.length){toast('No dates found. Put one event per line, starting with the date.');return}ui.imp=rows;render()},
+  cancelImp(){ui.imp=null;render()},
+  commitImp(){let n=0;ui.imp.filter(r=>r.on).forEach(r=>{const date=impDate(r);let opp=String(r.opp||'').trim(),ha=r.ha;if(/^@/.test(opp)){ha='away';opp=opp.replace(/^@\s*/,'')}
+      if(S.schedule.events.some(e=>e.date===date&&e.type===r.type&&(e.opp||'')===opp))return;
+      S.schedule.events.push({id:uid(),date,type:r.type,opp,time:r.time||'',loc:r.loc||'',ha:ha||''});n++});
+    ui.imp=null;clearKeep('paste');persist('schedule');render();toast(n+' events added')},
+  addEvent(){ui.addEvent=!ui.addEvent;render()},
+  saveEvent(){const date=val('ne_date');if(!date){toast('Pick a date');return}S.schedule.events.push({id:uid(),date,type:val('ne_type')||'match',opp:String(val('ne_opp')).trim(),time:String(val('ne_time')).trim(),ha:val('ne_ha')||'',loc:''});clearKeep('ne_opp');clearKeep('ne_time');ui.addEvent=false;persist('schedule');render()},
+  rmEvent(v){S.schedule.events=S.schedule.events.filter(e=>e.id!==v);persist('schedule');render()},
+  sample(){[[-1,'match','Sample: Riverside','home','5:30 PM'],[2,'match','Sample: Northfield','away','6:00 PM'],[6,'match','Sample: Lakeview','home','5:30 PM'],[9,'tournament','Sample: Fall Invitational','','8:00 AM'],[13,'match','Sample: Easton','away','6:00 PM']].forEach(x=>S.schedule.events.push({id:uid(),date:addDays(TODAY,x[0]),type:x[1],opp:x[2],ha:x[3],time:x[4],loc:'',sample:true}));persist('schedule');render();toast('Sample schedule loaded. Remove it any time.')},
+  rmSample(){S.schedule.events=S.schedule.events.filter(e=>!e.sample);persist('schedule');render()},
+  rmPlan(v){delete S.plans[v];persist('plans/'+v);render()},
+  calSel(v){ui.calSel=v||null;render();if(v){const e=document.getElementById('calday');if(e&&e.scrollIntoView)e.scrollIntoView({block:'start',behavior:'smooth'})}},
+  calMonth(v){const a=ui.calMonth.split('-').map(Number);ui.calMonth=iso(new Date(a[0],a[1]-1+ +v,1,12)).slice(0,7);render()},
+  calMonthSet(v){ui.calMonth=v;render()},
+  calEdit(v){ui.calSel=v;ui.calMonth=v.slice(0,7);go('calendar')},
+  calType(v){const d=ui.calSel,o=dayRec(d);if(v)o.type=v;else delete o.type;tidy(d);persist('calendar');render()},
+  calAddPrac(v){dayRec(v).type='practice';persist('calendar');render()},
+  calTopicRm(v){const d=ui.calSel,o=dayRec(d);if(!o.topics){const pj=projectSeason()[d];o.topics=clone((pj&&pj.topics)||[])}o.topics.splice(+v,1);persist('calendar');render()},
+  calTopicAdd(){const t=String(val('ct_t')).trim();if(!t){toast('Type what you want to cover first');return}const d=ui.calSel,o=dayRec(d);if(!o.topics){const pj=projectSeason()[d];o.topics=clone((pj&&pj.topics)||[])}o.topics.push({k:'note',f:val('ct_f')||'sys',t});clearKeep('ct_t');persist('calendar');render()},
+  calReset(){const o=dayRec(ui.calSel);delete o.topics;tidy(ui.calSel);persist('calendar');render()},
+  calAddGame(){const opp=String(val('cg_opp')).trim();if(!opp){toast('Enter the opponent first');return}S.schedule.events.push({id:uid(),date:ui.calSel,type:'match',opp,ha:val('cg_ha')||'',time:String(val('cg_time')).trim(),loc:''});clearKeep('cg_');persist('schedule');render();toast('Game added. Practices around it were updated.')},
+  calRmGame(v){A.rmEvent(v)},
+  rv(v){const p=curPlan(),a=v.split(':'),f=a[0],k=a[1],o=k==='needs'?'better':'needs';p.review=Object.assign({needs:[],better:[],notes:''},p.review);tog(p.review[k],f);p.review[o]=p.review[o].filter(x=>x!==f);savePlan()},
+  hv(v){ui.hv=v;render()},
+  lrot(v){ui.lrot=+v;render()},
+  lmode(v){ui.lmode=v;render()},
+  lAdd(){const t=String(val('rpaste'));if(!t.trim()){toast('Type or paste names first');return}clearKeep('rpaste');addRoster(t.split(/\r?\n/).map(x=>[x]))},
+  lDel(v){const L=S.lineup;L.roster=L.roster.filter(p=>p.id!==v);for(const k in L.slots)if(L.slots[k]===v)delete L.slots[k];persist('lineup');render()},
+  lUn(v){unassignP(v)},
+  lReset(){const r=S.lineup.pos[ui.lrot];if(r)delete r[ui.lmode];persist('lineup');render()},
+  lResetAll(){for(const r in S.lineup.pos)delete S.lineup.pos[r][ui.lmode];persist('lineup');render();toast('All six rotations reset')},
+  async lWord(){toast('Building the Word file…');try{await saveFile(await lineupDocx(),'Lineup and rotations.docx')}catch(e){toast('Could not build the Word file here.')}},
+  hdef(v){ui.hdef=v;render()},
+  hsit(v){ui.hsit=v;render()},
+  hrot(v){ui.hrot=+v;render()},
+  hResetPos(){if(ui.hv==='def'||ui.hv==='defense'){const o=hk('def_'+ui.hdef);o.pos[ui.hsit]=clone(HDEF['def_'+ui.hdef].pos[ui.hsit])}else{hk('sr_rot')[ui.hrot]=clone(HDEF.sr_rot[ui.hrot])}persist('handouts');render()},
+  hResetDef(){delete S.handouts['def_'+ui.hdef];persist('handouts');render();toast('Defense reset to the starting version')},
+  hCopyRot(){const r=hk('sr_rot');for(let k=1;k<=6;k++)if(k!==ui.hrot)r[k]=clone(r[ui.hrot]);persist('handouts');render();toast('Copied to all six rotations')},
+  hAdd(v){const a=hk(v);a.push(v==='calls'?{call:'',who:'',where:'',tempo:''}:v==='plays'?{name:'',desc:''}:{sig:'fist',meaning:''});persist('handouts');render()},
+  hDel(v){const p=v.split(':');hk(p[0]).splice(+p[1],1);persist('handouts');render()},
+  async hWord(v){toast('Building the Word file…');try{const blob=await handoutDocx(v==='all'?'all':ui.hv);await saveFile(blob,v==='all'?'Player handouts.docx':({defense:(DEFS.find(x=>x[0]===ui.hdef)||['',''])[1].replace(/[()]/g,'')+' defense',sr:'Serve receive',calls:'Setter calls and plays',signals:'Setter hand signals'}[ui.hv])+'.docx')}catch(e){toast('Could not build the Word file here.')}},
+  async word(v){const d=v||ui.date,plan=ensurePlan(d),blob=planDocx(plan),fn='Practice plan '+d+'.docx';
+    await saveFile(blob,fn);render()}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=A[el.dataset.act];if(f)f(el.dataset.v,el)});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='datepick'&&t.value){ui.date=t.value;ui.rebuild=false;render()}
+  else if((t.id==='file'||t.id==='file2')&&t.files[0]){importFile(t.files[0]);t.value=''}
+  else if(t.id==='impYear'){ui.impYear=clamp(+t.value||ui.impYear,2020,2100);render()}
+  else if(t.dataset.imp){const r=ui.imp[+t.dataset.imp];r[t.dataset.k]=t.type==='checkbox'?t.checked:t.value}
+  else if(t.dataset.prog){const k=t.dataset.prog;S.program[k]=t.type==='number'?clamp(+t.value||DEF.program[k],3,240):t.value;persist('program');$('#teamname').textContent=S.program.team||''}
+  else if(t.dataset.fbnote)setFb(t.dataset.fbnote,{note:t.value});
+  else if(t.id==='rfile'&&t.files[0]){importRoster(t.files[0]);t.value=''}
+  else if(t.id==='luseL'){S.lineup.useL=t.checked;persist('lineup');render()}
+  else if(t.dataset.replace){const p=curPlan(),b=p&&p.blocks[+t.dataset.replace],d=byId(t.value);if(b&&d){b.id=d.id;if(d.c.indexOf(b.focus)<0)b.focus=d.c[0];b.why=['Picked by you'];delete b.note;delete b.every;savePlan();toast('Drill replaced')}}
+  else if(t.dataset.hname!=null&&t.dataset.hname){hk('names')[t.dataset.hname]=t.value.trim();persist('handouts');render()}
+  else if(t.dataset.hsrname){hk('sr_names')[t.dataset.hsrname]=t.value.trim();persist('handouts');render()}
+  else if(t.dataset.hresp){hk('def_'+ui.hdef).resp[t.dataset.hresp]=t.value;persist('handouts')}
+  else if(t.dataset.hnote){hk('def_'+ui.hdef).notes[t.dataset.hnote]=t.value;persist('handouts')}
+  else if(t.dataset.hlist){hk(t.dataset.hlist).splice(0,1e9,...t.value.split(/\n/).map(x=>x.trim()).filter(Boolean));persist('handouts')}
+  else if(t.dataset.hintro){S.handouts.sig_intro=t.value;persist('handouts')}
+  else if(t.dataset.hcintro){S.handouts.calls_intro=t.value;persist('handouts')}
+  else if(t.dataset.hrow){const a=hk(t.dataset.hrow),r=a[+t.dataset.i];if(r){r[t.dataset.k]=t.value;persist('handouts');if(t.dataset.k==='sig')render()}}
+  else if(t.dataset.calset){const k=t.dataset.calset,C=S.calendar;if(k==='sunday')C.sunday=t.checked;else if(k==='tryoutDays')C.tryoutDays=clamp(Math.round(+t.value||0),0,7);else if(k==='tryoutStart'){if(!t.value)return;C.tryoutStart=t.value;ui.calMonth=null}else C[k]=t.value;persist('calendar');render()}
+  else if(t.dataset.calday){const o=dayRec(ui.calSel),k=t.dataset.calday;if(t.value)o[k]=t.value;else delete o[k];tidy(ui.calSel);persist('calendar')}
+  else if(t.dataset.rvnote){const p=S.plans[t.dataset.rvnote];if(p){p.review=Object.assign({needs:[],better:[],notes:''},p.review,{notes:t.value});persist('plans/'+p.date)}}
+  else if(t.dataset.fblink){const v=t.value.trim();if(v&&!/^https?:\/\//i.test(v)){toast('Links need to start with https://');return}setFb(t.dataset.fblink,{link:v});render()}
+});
+document.addEventListener('keydown',e=>{if(e.key!==' '&&e.code!=='Space')return;const li=e.target&&e.target.closest?e.target.closest('.blk[data-blk]'):null;if(!li||e.target!==li)return;
+  e.preventDefault();const p=curPlan(),i=+li.dataset.blk;if(!p)return;if(!swapBlock(p,i)){toast('No other drill for this focus. Add one on the Drills tab.');return}
+  p.blocks[i].why=['Swapped in with the space bar'];savePlan();const n=document.querySelector('.blk[data-blk="'+i+'"]');if(n)n.focus({preventScroll:true})});
+document.addEventListener('focusout',()=>{if(needRender)setTimeout(()=>{if(needRender)softRender()},50)});
+window.addEventListener('hashchange',route);
+
+loadLocal();route();renderSync();connect();
+})();
+</script>
+<script>
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+</script>
+</body>
+</html>

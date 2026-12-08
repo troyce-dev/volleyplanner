@@ -1,0 +1,65 @@
+# Volleyball Practice Planner
+
+A practice planner for volleyball coaches: season calendar, daily clock-timed practice plans, a drill library,
+lineups and rotations, and player handouts, built around Gold Medal Squared principles. It is one
+self-contained page (`index.html`, no build step) that saves everything on the device and works offline once loaded.
+
+## Features
+
+- **Schedule**: drag a `.csv` file or a photo of the printed schedule onto the Schedule or Calendar tab (or choose
+  one, or take a photo on an iPad); `.xlsx`, `.ics` and pasted text work too. Photos are read in the browser with
+  Tesseract.js (loaded from a CDN, so it needs a connection); in the published Claude version, Claude reads them. Either way you review events before adding them.
+  Reading `.xlsx` loads SheetJS from a CDN, so that one step needs a connection.
+- **Season calendar** (opens first): tryouts (3 days from Aug 16, 2027 by default), a practice every weekday
+  without a game, and a Sunday practice before each Monday game. Every practice is pre-filled with what it
+  will cover (tryout evaluations, then system installs and reviews, match prep the day before a game, fixes
+  after a game). Tap a day to change it, add items or notes, add or remove a game, or change the dates in
+  Season settings.
+- **Word export**: any day's plan downloads as a `.docx` (built in the page, no internet needed) with the
+  timeline, every drill's purpose, steps and link, and space for notes after practice.
+- **Handouts**: perimeter, middle-middle and rotational defense (base and each attack), serve receive by
+  rotation with rules, setter calls and plays, and setter hand signals. Type player names, edit any text, and
+  drag players or a coverage area's handle on the court. Download one handout or all of them for Word,
+  diagrams included.
+- **Lineup**: drop a roster file (`.csv`, `.xlsx`, `.txt`) or paste names, then drag them into the 2×3 grid
+  (setter 1, outside 2, middle 3, right side 4, outside 5, middle 6) and a libero spot. Pick rotation 1–6 and
+  players move to their zones. The court shows serve receive, offense and defense for each rotation; drag
+  players to adjust. In serve receive a player can't be dragged into an overlap. Download all six rotations
+  in all three modes for Word.
+- **Changing drills**: on a practice plan, click a drill and press Space for another similar drill, or pick any
+  drill from "Replace with".
+- **Feed it what happened**: after a match the next practice asks for a debrief; after a practice, mark what
+  got better or still needs work and leave notes. Both carry into the next plans and the calendar.
+- **Daily plan**: reads the date against the schedule (preseason install, training day, day before a
+  match, first practice after a match) and builds a clock-timed plan. Each block says why it is there.
+- **Drills**: each has a purpose, what it should improve, how to run and score it, and a link
+  (a video search by default; paste your own link to replace it). Mark drills "Run every day",
+  "Worked great", "Did not work well" or "Never run again", and add your own.
+- **Systems**: serve receive, offense, defense, blocking, coverage and more, tracked from
+  "Not started" to "Match ready" and scheduled into install days.
+- **Match debrief**: the first practice after a match asks how it went and sets the focus from the answers.
+- **Program**: questions about what the team runs and how closely to follow Gold Medal Squared
+  principles; periodic check-in questions tune later plans.
+- **Season**: minutes trained per skill, debriefs and past plans.
+
+## Using it on an iPad
+
+The planner needs to be served from a web address once; after that it works offline.
+
+1. Turn on **GitHub Pages**: repository Settings → Pages → "Deploy from a branch", choose `main` and `/ (root)`.
+2. Open the address (`https://troyce-dev.github.io/volleyplanner/`) in Safari on the iPad.
+3. Tap **Share → Add to Home Screen** and launch it from the home screen.
+
+Plans, drills, schedule, lineup and handouts are stored in the browser on that device.
+
+## Files
+
+- `index.html` — the whole planner (HTML, CSS and JavaScript).
+- `sw.js` — offline cache.
+- `manifest.webmanifest`, `icons/` — home-screen app icon and name.
+
+## Development
+
+```sh
+python3 -m http.server 8000   # then open http://localhost:8000
+```
