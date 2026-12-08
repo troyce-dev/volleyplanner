@@ -15,8 +15,13 @@ self-contained page (`index.html`, no build step) that saves everything on the d
   will cover (tryout evaluations, then system installs and reviews, match prep the day before a game, fixes
   after a game). Tap a day to change it, add items or notes, add or remove a game, or change the dates in
   Season settings.
-- **Word export**: any day's plan downloads as a `.docx` (built in the page, no internet needed) with the
-  timeline, every drill's purpose, steps and link, and space for notes after practice.
+- **Practice builder**: tap a calendar day, then **Change drills**. Search or filter the drill bank (favorites,
+  pre-practice reps, or a skill), tap a drill to add it, drag ⠿ to reorder, set minutes, add a team talk, or press
+  Space on a drill for a similar one. The pre-practice list (footwork and ball-control reps) has its own reps and
+  minutes; **Save this as my usual** makes it the default for new plans. Mark who is at practice.
+- **View my practice**: the printable practice-plan sheet: title and date, a quote, pre-practice reps, today's
+  athletes, and numbered drills in two columns, each with its bullets and a court diagram (score sheets for Seven
+  Ball and 1:2:1). Print it, download it as a page to print, or download it for Word in the same layout.
 - **Handouts**: perimeter, middle-middle and rotational defense (base and each attack), serve receive by
   rotation with rules, setter calls and plays, and setter hand signals. Type player names, edit any text, and
   drag players or a coverage area's handle on the court. Download one handout or all of them for Word,

@@ -170,6 +170,48 @@ th{font:600 .8rem var(--display);letter-spacing:.1em;text-transform:uppercase;co
 @media (max-width:640px){ .cal-cell{min-height:54px;padding:3px} .cal-t{display:none} .cal-pill .l{display:none} .cal-pill .s{display:inline} .cal{gap:3px} }
 @media (max-width:520px){ .blk{grid-template-columns:54px 1fr;gap:10px} .blk-time b{font-size:1.2rem} .bar{grid-template-columns:104px 1fr 48px} }
 @media (prefers-reduced-motion:no-preference){ button{transition:border-color .12s} }
+.bld{display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:16px;align-items:start}
+@media (max-width:820px){.bld{grid-template-columns:1fr}}
+.pk-panel{position:sticky;top:8px;max-height:calc(100vh - 16px)}
+@media (max-width:820px){.pk-panel{position:static;max-height:none}}
+.pk-chips{gap:6px}
+.pklist{overflow:auto;min-height:120px;max-height:52vh;display:flex;flex-direction:column;gap:4px;margin:0 -4px;padding:0 4px}
+.pk{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.pk-add{all:unset;cursor:pointer;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.pk-add:hover,.pk-add:focus-visible{background:var(--soft);border-radius:8px}
+.pk-add:focus-visible{outline:2px solid var(--accent)}
+.pk-n{font-weight:600}
+.pk-m{font-size:.8rem;color:var(--muted);white-space:nowrap;padding-right:4px}
+.pk-fav{all:unset;cursor:pointer;font-size:1.15rem;padding:6px 10px;color:var(--muted)}
+.pk-fav.on{color:var(--hi)}
+.pk-fav:focus-visible{outline:2px solid var(--accent);border-radius:6px}
+button.dash{border:2px dashed var(--line);background:transparent;color:var(--accent);font-weight:600;width:100%}
+.bl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.brow{display:grid;grid-template-columns:20px 22px 1fr auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 8px 8px 6px;background:var(--surface)}
+.brow:focus{outline:2px solid var(--accent);outline-offset:2px}
+.brow.banned{opacity:.6}
+.brow.pre{padding:5px 8px 5px 6px}
+.hdl{cursor:grab;touch-action:none;color:var(--muted);font-size:1.1rem;text-align:center;user-select:none}
+.bn{width:22px;height:22px;border-radius:50%;background:var(--soft);color:var(--accent);font-weight:700;font-size:.8rem;display:grid;place-items:center}
+.bmain{min-width:0;display:flex;flex-direction:column;gap:4px}
+.bmain input[type=text]{font-weight:600}
+.bname{all:unset;cursor:pointer;font-weight:600;line-height:1.3}
+.bname:hover{color:var(--accent)} .bname:focus-visible{outline:2px solid var(--accent);border-radius:4px}
+.bname.plain{cursor:default}
+.bnum{width:66px}
+.bmin{gap:4px}
+.bdet{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:10px}
+.bdet-grid{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}.bdet-grid>div:first-child{flex:1 1 240px;min-width:0}.bdet-fig{flex:0 1 300px;min-width:200px}
+@media (max-width:640px){.bdet-grid{grid-template-columns:1fr}}
+.bdet-fig svg{width:100%;height:auto;display:block}
+.pi{margin:0 0 6px}.pi b{display:block;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.pre-box{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.xbtn{min-width:32px;font-size:1.1rem;line-height:1}
+.brow.drop{box-shadow:0 -3px 0 var(--accent)}
+.brow.drop-end{box-shadow:0 3px 0 var(--accent)}
+.brow.dragging{opacity:.45}
+.sheet-wrap{overflow-x:auto}
+@media print{header.top,.noprint,#toast{display:none!important}body{background:#fff!important}main,#view{padding:0!important;gap:0!important}.wrap{max-width:none!important;padding:0!important}.sheet{padding:0!important;background:#fff!important;border-radius:0}.sheet-wrap{overflow:visible}@page{size:letter;margin:.35in}}
 </style>
 
 </head>
@@ -411,6 +453,86 @@ const LIB=[
  h:['Every player gets one serve to a zone the coach calls.','The team needs a target number in, for example 10 of 12.','Miss the target and everyone goes again.'],
  s:'Hit the team number and practice is over.',q:'volleyball pressure serving drill end of practice'}
 ];
+/* ---------- drills from your practice plans ---------- */
+LIB.push(
+{id:'butterfly',n:'Butterfly the Servers',c:['pass','serve','warm'],m:12,g:2,i:1,p:10,dg:'butterfly',
+ w:'A high-rep serve and pass warm-up: every player serves and passes within a few minutes, and passers see serves from every spot.',
+ u:'Passing angle to the target, consistent serving, and moving between contacts.',
+ b:['6 passers (3 per side) and 2 setters who stay put','Serve, then jog to the other side and serve back','Rotate passers every 1–2 minutes through all positions','Setters set to a target player, who feeds the next server'],
+ h:['6 passers (3 per side) and 2 setters who stay put.','Serve, then jog to the other side and serve back.','Rotate passers every 1–2 minutes through all positions.','Setters set to a target player, who feeds the next server.'],
+ s:'Count good passes (2s and 3s) per minute.',q:'butterfly serve and pass volleyball drill'},
+{id:'radar',n:'Radar Gun Serving',c:['serve'],m:10,g:2,i:1,p:4,dg:'radar',
+ w:'Find each server\'s best jump-float speed: fast enough to move, slow enough to stay in. Needs a radar gun or a speed app.',
+ u:'Serve speed control, a float with no spin, and consistency.',
+ b:['Jump float sweet spot: 35–41 mph (most movement, no spin)','Below 35 mph, passers can track the movement','Above 41 mph, the error rate climbs sharply','Find each player\'s "best speed": fast and in'],
+ h:['Jump float sweet spot: 35–41 mph (most movement, no spin).','Below 35 mph, passers can track the movement.','Above 41 mph, the error rate climbs sharply.','Find each player\'s "best speed": fast and in.'],
+ s:'Record each server\'s in-range serves out of 10.',q:'radar gun serving volleyball float serve speed'},
+{id:'tugwar',n:'Tug-of-War, Servers vs Passers',c:['pass','serve'],m:30,g:3,i:2,p:8,dg:'tug',
+ w:'Servers and passers compete on one score, so every serve and every pass matters.',
+ u:'Serving tough and in, and passing under pressure.',
+ b:['Score starts at 5, like a tug-of-war','Good pass +1, bad pass −1, missed serve +1','Passers win at 10, servers win at 0','Swap teams between rounds'],
+ h:['Score starts at 5, like a tug-of-war.','Good pass +1, bad pass −1, missed serve +1.','Passers win at 10, servers win at 0.','Swap teams between rounds.'],
+ s:'Passers win at 10, servers win at 0.',q:'tug of war servers vs passers volleyball drill'},
+{id:'six15',n:'6 vs 15',c:['pass','attack','sys'],m:15,g:3,i:2,p:12,dg:'six15',
+ w:'Rewards first-ball sideout: the receiving team only scores by killing the first attack after the pass.',
+ u:'Pass, set and finish the first attack.',
+ b:['Only first-ball sideout kills score for the receiving team','A first-ball attacking error resets the receiving team\'s score to 0','The same team serves the whole drill; no role swap during a round','Adjust the point targets to your team\'s level'],
+ h:['Only first-ball sideout kills score for the receiving team.','A first-ball attacking error resets the receiving team\'s score to 0.','The same team serves the whole drill; no role swap during a round.','Adjust the point targets to your team\'s level.'],
+ s:'Play to point targets for each side, adjusted to your level.',q:'6 vs 15 volleyball first ball sideout drill'},
+{id:'sevenball',n:'Seven Ball',c:['sys','serve','pass'],m:30,g:3,i:2,p:12,sheet:'seven',
+ para:'Both teams start in rotation 1. One server starts with "seven balls left." Adjust the count by the result: serving team wins the rally −2 balls, ace −3, receiving team wins −1 (and scores a point), missed serve +1 (no point).',
+ w:'Game-like serve and receive where tough serving shortens the round and every sideout counts.',
+ u:'Serving pressure and sideout in every rotation.',
+ h:['Both teams start in rotation 1. One server starts with "seven balls left."','Serving team wins the rally: −2 balls. Ace: −3. Receiving team wins the rally: −1, and they score a point. Missed serve: +1, no point.','When the server is out of balls, rotate. Track it on the score sheet.'],
+ s:'Receiving team\'s points in each rotation, on the score sheet.',q:'seven ball volleyball serve receive drill'},
+{id:'onetwoone',n:'1:2:1',c:['sys','comm'],m:36,g:3,i:3,p:12,sheet:'121',
+ w:'A 6 v 6 game where big points are hard to earn, so teams have to string rallies together.',
+ u:'Focus and consistency over consecutive rallies.',
+ b:['FOUR rallies in a row: extremely hard, and that is the point','Wild card rallies: coach\'s choice, based on what the team is working on','Roles flip on any loss','Stay patient: big points are rare by design'],
+ h:['Four rallies in a row: extremely hard, and that is the point.','Wild card rallies: coach\'s choice, based on what the team is working on.','Roles flip on any loss.','Stay patient: big points are rare by design.'],
+ s:'Tally by rotation on the score sheet.',q:'1 2 1 volleyball drill'},
+{id:'fours',n:'400s',c:['warm','dig','comm'],m:15,g:2,i:1,p:6,dg:'small',
+ w:'A small court (about 400 sq ft per side) forces every player to be involved in every rally.',
+ u:'Shot selection and defense against off-speed attacks.',
+ b:['20 × 20 ft per side: the small court forces every player to be involved','No hard spikes: only tips, roll shots and toolbox shots','Improves shot selection and defense against off-speed attacks','Rubber jar grippers or blue painter\'s tape work well for boundaries'],
+ h:['20 × 20 ft per side: the small court forces every player to be involved.','No hard spikes: only tips, roll shots and toolbox shots.','Mark the boundaries with rubber jar grippers or blue painter\'s tape.'],
+ s:'',q:'400s volleyball small court drill'},
+{id:'speedball',n:'Speedball',c:['sys','comm','serve'],m:20,g:3,i:3,p:9,dg:'speedball',
+ w:'Fast, continuous small-team games with lots of contacts and no standing around.',
+ u:'Competing, transition, and serving in right away.',
+ b:['Winner stays, loser rotates off, waiting team rotates in to serve','Keep the pace fast: the incoming team serves immediately','Optional permanent setters at 3+ per team','Adjust team size to your roster'],
+ h:['Winner stays, loser rotates off, waiting team rotates in to serve.','Keep the pace fast: the incoming team serves immediately.','Optional permanent setters at 3+ per team.','Adjust team size to your roster.'],
+ s:'Most wins in the time block.',q:'speedball volleyball drill'},
+{id:'dladder',n:'Doubles Ladder Tournament',c:['comm','dig','set'],m:35,g:3,i:2,p:8,dg:'doubles',
+ w:'Doubles makes every player pass, set, attack and defend, and the ladder keeps it competitive.',
+ u:'All-around ball control and decision making.',
+ b:['2 v 2 games on short or narrow courts','Winners move up a court, losers move down','Change partners each round','Short games keep the ladder moving'],
+ h:['2 v 2 games on short or narrow courts.','Winners move up a court, losers move down.','Change partners each round.','Short games keep the ladder moving.'],
+ s:'Highest court at the end wins.',q:'doubles ladder tournament volleyball drill'},
+{id:'otnp',n:'OTNP - Over The Net Pepper',c:['warm','dig','set'],m:10,g:2,i:1,p:2,dg:'otnp',
+ w:'Partner pepper across the net, so the ball crosses the net at real angles.',
+ u:'Ball control: dig, set and a controlled attack.',
+ b:['Partners on opposite sides of the net','Dig, set to yourself, attack over to your partner','Keep it controlled; count consecutive contacts','Swing harder as control improves'],
+ h:['Partners on opposite sides of the net.','Dig, set to yourself, attack over to your partner.','Keep it controlled; count consecutive contacts.'],
+ s:'Beat your best consecutive count.',q:'over the net pepper volleyball drill'},
+{id:'talk',x:1,n:'Team talk / water',c:['comm'],m:5,g:1,i:1,p:1,w:'Time to talk as a team, get water, or set up the next drill.',u:'',h:[],s:''}
+);
+const REP_TXT={
+ block:['Block footwork reps without a ball, so the pattern is automatic before live play.','Quick, balanced block footwork and strong hands over the net.',['Run the footwork pattern your program teaches for this rep, at game speed.','Finish every rep with hands pressed over the net and land balanced.','Do the reps listed, then rotate.']],
+ attack:['Approach footwork reps, so the timing is automatic before hitting.','A fast, consistent approach and a balanced takeoff.',['Run the approach your program teaches, at game speed.','Big last two steps, arms back, balanced takeoff.','Do the reps listed from each hitting spot.']]};
+[['fw_mbr','Footwork: Middle Block Right, Run In Circle','block'],['fw_six','Footwork: Six Trips Blocking','block'],['fw_mbm','Footwork: Middle Block Middle, 3 Off 3 On','block'],
+ ['fw_obr54','Footwork: Opposite Block Right, 5 Off 4 On','block'],['fw_obr3n4','Footwork: Opposite Block Right, 3 Off Neg 4 On','block'],['fw_obl','Footwork: Outside Block Left, 4 Off 4 On','block'],
+ ['fw_4step','Footwork: 4-Step Approach','attack'],['fw_522','Footwork: 5-2-2 Block Trips','block'],['fw_q333','Footwork: Q3-3-3 Block Trips','block'],['fw_333','Footwork: 3-3-3 Block Trips','block']
+].forEach(x=>{const t=REP_TXT[x[2]];LIB.push({id:x[0],n:x[1],c:[x[2],'warm'],m:1,r:5,rp:1,g:1,i:1,p:1,w:t[0],u:t[1],h:t[2],s:'',q:'volleyball '+x[1].replace('Footwork: ','')+' footwork'})});
+LIB.push(
+{id:'setstar',n:'Setter Star',c:['set','warm'],m:1,r:5,rp:1,g:1,i:1,p:2,w:'Setter footwork to the target from every direction, with a set at the end of each run.',u:'Getting to the target early and squared up.',h:['Setter starts at the target, runs out to a point of the star and back to set a tossed ball.','Work every point: right back, middle back, left back and off the net.','Set to a target at the antenna each time.'],s:'',q:'setter star footwork volleyball drill'},
+{id:'inline3',n:'In-Line 3 Person Setting',c:['set','warm'],m:1,r:5,rp:1,g:1,i:1,p:3,w:'Setting reps with a turn, so players square up to a new target every ball.',u:'Hand setting accuracy and squaring to the target.',h:['Three players in a line, about 3 m apart.','The middle player sets forward, turns, and sets back the other way.','Rotate the middle player after the reps.'],s:'',q:'in line 3 person setting volleyball drill'},
+{id:'pss_pepper',n:'Pass, Set To Self, Partner Pepper',c:['pass','warm'],m:1,r:5,rp:1,g:1,i:1,p:2,w:'Partner ball control with an extra set to self, so every player controls the ball before playing it back.',u:'Platform control and soft hands.',h:['Partners about 5 m apart.','Pass, set to yourself, then set or attack to your partner.','Keep the ball in control for the whole rep.'],s:'',q:'pass set to self partner pepper volleyball'},
+{id:'partner_od',n:'Partner Overhead Digging',c:['dig','warm'],m:1,r:5,rp:1,g:1,i:1,p:2,w:'Reps on the overhead dig (hands) for balls hit at the head and shoulders.',u:'Overhead digging with strong hands.',h:['One partner hits or throws balls at the digger\'s head and shoulders.','The digger plays the ball overhead with the hands back to the partner.','Switch after the reps.'],s:'',q:'partner overhead digging volleyball drill'}
+);
+const PRE_DEFAULT=['fw_mbr','fw_six','fw_mbm','fw_obr54','fw_obr3n4','fw_obl','fw_4step','fw_522','fw_q333','fw_333','setstar','inline3','pss_pepper','partner_od'];
+
+
 const INSTALLS=[
 {id:'sr_form',g:'Serve receive',n:'Serve receive formations, rotations 1–6',f:'pass',d:'srinstall'},
 {id:'def_base',g:'Defense',n:'Base defense and serving-team alignment',f:'dig',d:'servdef'},
@@ -475,13 +597,13 @@ const TYPES=['match','tournament','playoff','scrimmage','practice','off'];
 /* ---------- state & storage ---------- */
 const DEF={
  program:{team:'',level:'',minutes:120,players:12,offense:'',sr:'',defense:'',blocking:'',cover:'',tempo:'',serving:'',gms:PQ[8].o[0],warm:PQ[9].o[0],priorities:[],notes:'',setupDone:false,checkins:{},tune:{mix:0,len:0,risk:0,fresh:0}},
- schedule:{events:[]}, drills:{custom:[],fb:{}}, installs:{status:{},custom:[]},
+ schedule:{events:[]}, drills:{custom:[],fb:{},pre:PRE_DEFAULT.map(id=>({id,r:5})),preMin:10}, installs:{status:{},custom:[]},
  calendar:{tryoutStart:'2027-08-16',tryoutDays:3,seasonEnd:'',sunday:true,start:'',days:{}},
  handouts:{},
  lineup:{roster:[],slots:{},useL:true,pos:{}}
 };
 const S={program:clone(DEF.program),schedule:clone(DEF.schedule),drills:clone(DEF.drills),installs:clone(DEF.installs),calendar:clone(DEF.calendar),handouts:{},lineup:clone(DEF.lineup),plans:{},debriefs:{}};
-const ui={tab:'calendar',lrot:1,lmode:'sr',lsel:null,hv:'defense',hdef:'perimeter',hsit:'oh',hrot:1,calSel:null,calMonth:null,date:TODAY,keep:{},ci:{energy:'normal',extra:[],opp:[],pq:''},deb:{result:'',rate:{},lost:[],stuck:[]},imp:null,impYear:new Date().getFullYear(),filter:'all',force:{},rebuild:false,addDrill:false,addEvent:false};
+const ui={tab:'calendar',dq:'',dskill:'',bopen:null,lrot:1,lmode:'sr',lsel:null,hv:'defense',hdef:'perimeter',hsit:'oh',hrot:1,calSel:null,calMonth:null,date:TODAY,keep:{},ci:{energy:'normal',extra:[],opp:[],pq:''},deb:{result:'',rate:{},lost:[],stuck:[]},imp:null,impYear:new Date().getFullYear(),filter:'all',force:{},rebuild:false,addDrill:false,addEvent:false};
 const LS='vb-practice-planner.v1';
 const DOCS={program:'season/program',schedule:'season/schedule',drills:'season/drills',installs:'season/installs',calendar:'season/calendar',handouts:'season/handouts',lineup:'season/lineup'};
 let db=null,mode='connecting',readOnly=false,needRender=false;
@@ -607,7 +729,7 @@ function buildPlan(date,a){
     return s+hash01(date+d.id)*.9;
   };
   const pick=(focus,prefer,opt)=>{opt=opt||{};
-    const cs=allDrills().filter(d=>d.c.indexOf(focus)>=0&&!banned(d)&&!used.has(d.id)&&!(opt.skip||[]).includes(d.id)&&(focus==='warm'||d.c[0]!=='warm')&&(pre||!d.pre)&&(opt.closer||!d.closer)&&!d.tryout);
+    const cs=allDrills().filter(d=>!d.rp&&!d.x&&d.c.indexOf(focus)>=0&&!banned(d)&&!used.has(d.id)&&!(opt.skip||[]).includes(d.id)&&(focus==='warm'||d.c[0]!=='warm')&&(pre||!d.pre)&&(opt.closer||!d.closer)&&!d.tryout);
     return cs.sort((x,y)=>score(y,focus,prefer)-score(x,focus,prefer))[0]};
   const add=(d,min,focus,why,extra)=>{used.add(d.id);blocks.push(Object.assign({id:d.id,min:Math.max(4,Math.round(min)),focus,why:(why||[]).slice(0,2)},extra||{}))};
   const covered=f=>blocks.some(b=>b.focus===f||(byId(b.id)||{c:[]}).c[0]===f);
@@ -673,7 +795,7 @@ function buildPlan(date,a){
   // 7 closer
   if(closerMin){const d=pick('serve',{closer:5},{closer:1});if(d)add(d,closerMin,'serve',['End on a serve that matters'])}
   fitClock(blocks,M);
-  return {date,kind:c.kind,minutes:M,players:a.players,start:a.start||'',energy:a.energy,top,blocks,done:false,note:a.note||'',topics:a.topics||null,match:c.next?evName(c.next):'',created:Date.now()};
+  return {date,kind:c.kind,minutes:M,players:a.players,start:a.start||'',energy:a.energy,top,blocks,done:false,note:a.note||'',topics:a.topics||null,match:c.next?evName(c.next):'',pre:clone(S.drills.pre||[]),preMin:S.drills.preMin||10,created:Date.now()};
 }
 function fitClock(blocks,M){
   let tot=blocks.reduce((s,b)=>s+b.min,0);
@@ -685,7 +807,7 @@ function tryoutPlan(date,a,c){
   const day=(c.cd&&c.cd.n)||0,n=Math.min(day,2),blocks=[];
   TRYOUT[n].forEach(x=>{const d=byId(x[0]);if(!d||fb(d.id).rating==='ban')return;blocks.push({id:d.id,min:x[1],focus:d.c[0],why:['Tryouts day '+(day+1)+': '+TRY_WHY[n]]})});
   fitClock(blocks,a.minutes);
-  return {date,kind:'tryout',minutes:a.minutes,players:a.players,start:a.start||'',energy:a.energy,top:[],blocks,done:false,note:a.note||'',topics:clone(TRY_TOPICS[n]),match:'',created:Date.now()};
+  return {date,kind:'tryout',minutes:a.minutes,players:a.players,start:a.start||'',energy:a.energy,top:[],blocks,done:false,note:a.note||'',topics:clone(TRY_TOPICS[n]),match:'',pre:[],preMin:0,created:Date.now()};
 }
 
 /* ---------- season calendar ---------- */
@@ -808,38 +930,165 @@ function newDoc(){
     }};
   return D;
 }
-function planDocx(plan){
-  const D=newDoc(),R=D.R,P=D.P,tot=plan.blocks.reduce((s,x)=>s+x.min,0),b=[];
-  b.push(P(R('Practice Plan',{b:1,sz:40,c:'12203A'}),{after:0}));
-  b.push(P(R(fmt(plan.date,{weekday:'long',month:'long',day:'numeric',year:'numeric'})+(S.program.team?'  ·  '+S.program.team:''),{b:1,sz:26}),{after:40}));
-  b.push(P(R([KIND[plan.kind]?KIND[plan.kind][0]:'Practice',tot+' minutes',plan.players+' players',plan.start?clock(plan.start,0)+' to '+clock(plan.start,tot):''].filter(Boolean).join('  ·  '),{c:'56637B'}),{after:60}));
-  if(plan.match)b.push(P(R('Next match: ',{b:1})+R(plan.match)));
-  if((plan.topics||[]).length){b.push(P(R('What we will cover',{b:1,sz:24}),{before:160,keep:1}));plan.topics.forEach(t=>b.push(P(R((KL[t.k]||'Focus')+': ',{b:1})+R(t.t),{ind:240,after:20})))}
-  if(plan.note)b.push(P(R('Notes: ',{b:1})+R(plan.note),{before:100,shade:'FBECD6'}));
-  b.push(P(R('Schedule',{b:1,sz:24}),{before:200,keep:1}));
-  const W=[1250,750,5300,2400],rows=[['Time','Min','Drill','Focus'].map(h=>P(R(h,{b:1,c:'FFFFFF'}),{after:0}))];let off=0;
-  plan.blocks.forEach(x=>{const d=byId(x.id);if(!d)return;rows.push([P(R(clock(plan.start,off)),{after:0}),P(R(String(x.min)),{after:0}),P(R(d.n,{b:1}),{after:0}),P(R(FOCUS[x.focus]||''),{after:0})]);off+=x.min});
-  b.push(D.table(W,rows,{head:1}));
-  b.push(P(R('Drill details',{b:1,sz:24}),{before:280,keep:1}));
-  off=0;plan.blocks.forEach(x=>{const d=byId(x.id);if(!d)return;
-    b.push(P(R(clock(plan.start,off)+'  ·  '+x.min+' min    ',{c:'56637B'})+R(d.n,{b:1,sz:24}),{before:220,keep:1,after:40}));
-    if((x.why||[]).length)b.push(P(R('Why today: ',{b:1})+R(x.why.join('; '),{i:1}),{keep:1}));
-    if(x.note)b.push(P(R('Note: ',{b:1})+R(x.note),{keep:1,shade:'FBECD6'}));
-    b.push(P(R('Purpose: ',{b:1})+R(d.w),{keep:1}));
-    b.push(P(R('What we hope to improve: ',{b:1})+R(d.u),{keep:1}));
-    (d.h||[]).forEach((st,i)=>b.push(P(R((i+1)+'.  ')+R(st),{ind:360,after:20,keep:1})));
-    if(d.s)b.push(P(R('Score it: ',{b:1})+R(d.s),{keep:1}));
-    b.push(P(R('How to run it: ',{b:1})+D.H(link(d),fb(d.id).link||d.link?'Open link':'Video search for this drill')));
-    off+=x.min});
+/* ---------- drill diagrams (court in meters: net at x=9, 0–18 long, 0–9 wide) ---------- */
+const DGK=8.2,DX=x=>Math.round((10+(x+2.2)*DGK)*10)/10,DY=y=>Math.round((12+(y+1)*DGK)*10)/10;
+const S3=[2,4.5,7];
+const SIX_L=[['p',7.4,1.5,'OH'],['p',7.4,4.5,'M'],['p',7.4,7.5,'RS'],['p',3,1.8,'OH'],['p',2.2,4.5,'L'],['p',3,7.2,'S','hi']];
+const SIX_R=[['p',10.6,7.5,'OH'],['p',10.6,4.5,'M'],['p',10.6,1.5,'RS'],['p',15,7.2,'OH'],['p',15.8,4.5,'L'],['p',15,1.8,'S','hi']];
+const DG_HIT=[['p',8.2,6.4,'S','hi'],['p',1.8,0.9,'OH'],['p',0.5,0.9,'OH'],['p',-0.8,0.9,'OH'],['a',2.3,1.4,7.3,1.8,'c.6'],['a',8,5.8,7.9,2.3,'d'],['p',5.2,4.6,'M'],['a',5.8,4.9,8.1,5.6,''],['p',13.8,6.4,'C','sq'],['a',13.2,6.4,8.9,6.4,'d']];
+const DGS={
+ butterfly:{it:[...S3.map(y=>['p',-1.3,y,'S']),...S3.map(y=>['p',3,y,'P']),['p',7.6,6.9,'S','hi'],...S3.map(y=>['p',15,y,'P']),['p',10.4,2.1,'S','hi'],...S3.map(y=>['p',19.3,y,'S']),['a',0.5,-0.55,17.5,-0.55,'c-.9'],['a',17.5,9.55,0.5,9.55,'c-.9']],note:'Serve, then jog to the other side and serve back'},
+ radar:{it:[['t',-1.9,-0.35,'Coach',3.6,'start'],['p',19.3,0.8,'S'],['p',19.3,2.2,'S'],['p',-1.3,6.8,'S'],['p',-1.3,8.2,'S'],['p',4,1.5,'L','txt'],['a',18.6,1.5,4.8,1.5,'d'],['p',14,7.5,'L','txt'],['a',-0.6,7.5,13.2,7.5,'d'],['p',12.5,4.5,'T','txt'],['t',20.1,9.9,'Coach',3.6,'end']],note:'Coach reads each serve\'s speed with a radar gun'},
+ tug:{it:[...S3.map(y=>['p',-1.3,y,'S']),...S3.map(y=>['p',13.5,y,'P']),['p',10.6,4.5,'C','sq'],['p',19.3,3.4,'P'],['p',19.3,5.6,'P'],['a',-0.6,2,12.8,2,'d'],['a',12.9,4.5,11.3,4.5,'']],note:'Passers pass to the target (C); waiting passers rotate in'},
+ six15:{it:[['p',8.2,1.3,'OPP'],['p',8.2,3.6,'MB'],['p',3,1.6,'H2'],['p',4.4,4.6,'L'],['p',3,7.4,'H1'],['p',7.9,6.6,'S','hi'],['p',9.8,1.5,'OPP'],['p',9.8,4.5,'MB'],['p',9.8,7.5,'H2'],['p',14.5,2.3,'H1'],['p',15,6.4,'L'],['p',19.3,1,'S'],['a',18.7,1.2,5.1,4.4,'d']],note:'Same team serves the whole round'},
+ small:{it:[['r',2.9,1.45,6.1,6.1,'TEAM A'],['r',9,1.45,6.1,6.1,'TEAM B'],['t',5.95,6.4,'3–6 players',3.6],['t',12.05,6.4,'3–6 players',3.6],['t',5.95,1.1,'20 ft',3.4],['t',12.05,1.1,'20 ft',3.4]],note:'Taped 20 × 40 ft court inside the regulation court'},
+ speedball:{it:[].concat(...S3.map(y=>[['p',-1.3,y,'3','txt'],['p',2.8,y,'2','txt'],['p',6.6,y,'1','txt'],['p',11.4,y,'4','txt'],['p',15.2,y,'5','txt'],['p',19.3,y,'6','txt']])).concat([['a',-1.3,0.9,1.6,0.2,'c-.6'],['a',16.4,0.2,19.3,0.9,'c-.6'],['a',1.6,8.8,-1.3,8.1,'c.6'],['a',19.3,8.1,16.4,8.8,'c.6']]),note:'Teams by number: winner stays, loser off, next team in to serve'},
+ servepass:{it:[...S3.map(y=>['p',-1.3,y,'S']),['p',14,2,'P'],['p',15.2,4.5,'P'],['p',14,7,'P'],['p',10.5,6.3,'T','sq'],['a',-0.6,2,13.3,2,'d'],['a',-0.6,4.5,14.5,4.5,'d'],['a',14.6,4.9,11.1,6.1,'']],note:'Serve; pass to the target'},
+ serving:{it:[...[1.5,4.5,7.5].map(y=>['p',-1.3,y,'S']),['r',12.6,0.3,5.1,2.6,'Zone 1'],['r',12.6,3.2,5.1,2.6,'Zone 6'],['r',12.6,6.1,5.1,2.6,'Zone 5'],['a',-0.6,1.5,13.4,1.5,'d'],['a',-0.6,4.5,14.4,4.5,'d'],['a',-0.6,7.5,13.4,7.5,'d']],note:'Serve to the called zone'},
+ sixes:{it:SIX_L.concat(SIX_R),note:'6 v 6'},
+ sixesfree:{it:SIX_L.concat(SIX_R,[['p',4.5,9.9,'C','sq'],['a',4.6,9.3,2.7,5.2,'d']]),note:'Coach starts the rally with a free ball or down ball'},
+ triples:{it:[['p',3,2.2,'A'],['p',3,6.8,'A'],['p',7.3,4.5,'A'],['p',15,2.2,'B'],['p',15,6.8,'B'],['p',10.7,4.5,'B'],['p',-1.3,2.9,'C'],['p',-1.3,4.5,'C'],['p',-1.3,6.1,'C'],['a',-0.7,7,1.6,8.3,'c.5']],note:'Challengers serve in; winners take the scoring side'},
+ pepper:{it:[].concat(...[1.5,4.5,7.5].map(y=>[['p',5.4,y-0.65,'1'],['p',5.4,y+0.65,'2'],['p',12.6,y,'3'],['a',12,y,6.1,y-0.6,'d']])),note:'Dig, set, hit over; follow the ball'},
+ otnp:{it:[].concat(...[1.5,4.5,7.5].map(y=>[['p',5.6,y,'A'],['p',12.4,y,'B'],['a',6.3,y-0.35,11.7,y-0.35,'c-.5'],['a',11.7,y+0.35,6.3,y+0.35,'c-.5']])),note:'Partners across the net: dig, set, attack over'},
+ short:{it:[['r',6,0,6,9,'','#eef3fb'],['p',7.6,1.8,'A'],['p',7.6,7.2,'A'],['p',6.8,4.5,'A'],['p',10.4,1.8,'B'],['p',10.4,7.2,'B'],['p',11.2,4.5,'B']],note:'Play inside the 10-foot lines'},
+ lines:{it:[...[1,2.5,4,5.5,7,8.5].map(y=>['p',-1.3,y,'P']),['a',-0.6,2.5,17,2.5,''],['a',-0.6,5.5,17,5.5,''],['a',-0.6,8.5,17,8.5,'']],note:'Lines across the court and back'},
+ hitting:{it:DG_HIT,note:'Coach feeds the setter; hitters approach and swing'},
+ hitblock:{it:DG_HIT.concat([['p',9.8,1.4,'B'],['p',9.8,2.8,'B'],['p',15,3,'D'],['p',15.5,7.6,'D']]),note:'Hitters against a live block and defense'},
+ blocking:{it:[['p',8.3,1.5,'B'],['p',8.3,4.5,'B'],['p',8.3,7.5,'B'],['a',8.3,3.9,8.3,2.2,''],['a',8.3,5.1,8.3,6.8,''],['p',10.5,2,'C','sq'],['a',10,2,8.9,1.6,'d'],['p',13.6,7,'H'],['a',13,7,10.7,7.4,'c.4']],note:'Blockers read the setter and close the block'},
+ defense:{it:[['p',10.5,4.5,'C','sq'],['p',2.8,1.6,'D'],['p',1.8,4.5,'D'],['p',2.8,7.4,'D'],['p',7.9,6.4,'T','txt'],['a',9.9,4.3,3.4,1.9,'d'],['a',9.9,4.5,2.4,4.5,'d'],['a',9.9,4.7,3.4,7.1,'d'],['a',2.4,4.1,7.4,6.1,'c-.8']],note:'Coach attacks from a box; diggers play the ball to the target'},
+ oos:{it:[['p',3.2,7.2,'P'],['a',3.6,6.7,4.8,3,'d'],['p',8.2,6.2,'S','hi'],['a',7.8,5.7,5.4,3.3,''],['p',7.4,1.1,'OH'],['a',4.7,2.6,6.9,1.5,'c-1.3'],['p',12.5,4.5,'C','sq'],['a',11.9,4.7,3.8,7,'d']],note:'Bad pass: run it down and set a high ball'},
+ doubles:{it:[['p',4,2.8,'A'],['p',4,6.2,'A'],['p',14,2.8,'B'],['p',14,6.2,'B']],note:'Winners move up a court, losers move down'}
+};
+const DGMAP={pepper3:'pepper',shortcourt:'short',queens:'triples',dynamic:'lines',servepass3:'servepass',svp:'servepass',zones:'serving',srinstall:'sixes',sideout:'sixes',psh:'hitting',offinstall:'hitting',oosset:'oos',hitblock:'hitblock',highball:'hitblock',blocktrans:'blocking',blockfeet:'blocking',blockeyes:'blocking',digarms:'defense',servdef:'sixes',definstall:'sixes',pursuit:'defense',deep3:'triples',tipcover:'defense',hitcover:'hitblock',freeball:'sixesfree',wash:'sixesfree',rotrace:'sixes',bonus:'sixes',oos6:'sixesfree',scramble:'sixesfree',endgame:'sixes',scout:'sixes',sowalk:'servepass',closer:'serving',t_checkin:'lines',t_pass:'servepass',t_serve:'serving',t_set:'hitting',t_hit:'hitting',t_def:'defense',t_scrim:'sixes'};
+const DGC={warm:'lines',pass:'servepass',serve:'serving',set:'hitting',attack:'hitting',block:'blocking',dig:'defense',cover:'hitblock',trans:'sixesfree',oos:'oos',comm:'triples',sys:'sixes'};
+const dgFor=d=>d.rp||d.x?null:DGS[d.dg]||DGS[DGMAP[d.id]]||DGS[DGC[d.c[0]]]||DGS.sixes;
+const SVGF=' font-family="Arial, Helvetica, sans-serif"';
+const svgOpen=(W,H,o,label)=>`<svg viewBox="0 0 ${W} ${H}"${o.exp?` xmlns="http://www.w3.org/2000/svg" width="${o.w}" height="${Math.round(o.w*H/W)}"`:` role="img" aria-label="${esc(label)}"`}>${o.exp?`<rect width="${W}" height="${H}" fill="#ffffff"/>`:''}`;
+function dgSVG(spec,o){o=o||{};if(!spec)return'';let s='';
+  s+=`<rect x="${DX(0)}" y="${DY(0)}" width="${18*DGK}" height="${9*DGK}" fill="#ffffff" stroke="#1d2433" stroke-width="1"/>`+[6,12].map(x=>`<line x1="${DX(x)}" y1="${DY(0)}" x2="${DX(x)}" y2="${DY(9)}" stroke="#8a8f99" stroke-width=".6" stroke-dasharray="2 2"/>`).join('')+`<line x1="${DX(9)}" y1="${DY(-0.45)}" x2="${DX(9)}" y2="${DY(9.45)}" stroke="#1d2433" stroke-width="1.6"/>`;
+  (spec.it||[]).forEach(t=>{const k=t[0];
+    if(k==='r')s+=`<rect x="${DX(t[1])}" y="${DY(t[2])}" width="${t[3]*DGK}" height="${t[4]*DGK}" fill="${t[6]||'#dbe7f6'}" stroke="${t[6]?'none':'#1c4fd6'}" stroke-width=".8" stroke-dasharray="3 2"/>`+(t[5]?`<text x="${DX(t[1]+t[3]/2)}" y="${DY(t[2]+t[4]/2)+1.8}" font-size="5" font-weight="700" text-anchor="middle" fill="#12203a"${SVGF}>${esc(t[5])}</text>`:'');
+    else if(k==='a'){const op=t[5]||'',cm=op.match(/c(-?[\d.]+)/),x1=DX(t[1]),y1=DY(t[2]),x2=DX(t[3]),y2=DY(t[4]);let path=`M${x1} ${y1} L${x2} ${y2}`;
+      if(cm){const c=+cm[1]*DGK,mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1;path=`M${x1} ${y1} Q${(mx-dy/L*c).toFixed(1)} ${(my+dx/L*c).toFixed(1)} ${x2} ${y2}`}
+      s+=`<path d="${path}" fill="none" stroke="#1d2433" stroke-width=".9"${/d/.test(op)?' stroke-dasharray="3 2"':''} marker-end="url(#ah)"/>`}
+    else if(k==='p'){const x=DX(t[1]),y=DY(t[2]),lab=String(t[3]),st=t[4]||'',fs=lab.length>2?3:lab.length>1?3.6:4.4;
+      if(st==='txt')s+=`<text x="${x}" y="${y+2}" font-size="5.6" font-weight="700" text-anchor="middle" fill="#12203a"${SVGF}>${esc(lab)}</text>`;
+      else if(st==='sq')s+=`<rect x="${x-4.3}" y="${y-4.3}" width="8.6" height="8.6" fill="#ffffff" stroke="#1d2433" stroke-width=".9"/><text x="${x}" y="${y+fs*.36}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="#12203a"${SVGF}>${esc(lab)}</text>`;
+      else s+=`<circle cx="${x}" cy="${y}" r="4.6" fill="${st==='hi'?'#fdf3d7':'#ffffff'}" stroke="${st==='hi'?'#c9971c':'#1d2433'}" stroke-width=".9"/><text x="${x}" y="${y+fs*.36}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="#12203a"${SVGF}>${esc(lab)}</text>`}
+    else if(k==='t')s+=`<text x="${DX(t[1])}" y="${DY(t[2])}" font-size="${t[4]||3.6}" text-anchor="${t[5]||'middle'}" fill="#4a5568"${SVGF}>${esc(t[3])}</text>`;
+  });
+  const H=DY(11.2);
+  if(spec.note)s+=`<text x="100" y="${DY(10.7)}" font-size="4" font-weight="700" text-anchor="middle" fill="#1d2433"${SVGF}>${esc(spec.note)}</text>`;
+  return svgOpen(200,H,o,'Diagram: '+(o.cap||''))+`<defs><marker id="ah" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#1d2433"/></marker></defs>${s}</svg>`;
+}
+function sevenSVG(o){o=o||{};let s='',y=8;const W=200,cnt='7  6  5  4  3  2  1',ROT=[2,5,1,4,6,3];
+  const hdr=(l,r)=>{s+=`<text x="2" y="${y}" font-size="5" font-weight="700" fill="#12203a"${SVGF}>${l}</text><text x="198" y="${y}" font-size="5" font-weight="700" text-anchor="end" fill="#12203a"${SVGF}>${r}</text><line x1="2" y1="${y+2.2}" x2="198" y2="${y+2.2}" stroke="#1d2433" stroke-width=".8"/>`;y+=10};
+  const row=(n,right)=>{s+=right
+    ?`<line x1="2" y1="${y+1}" x2="140" y2="${y+1}" stroke="#c9c2b2" stroke-width=".5" stroke-dasharray="1 1.5"/><text x="188" y="${y}" font-size="4.2" fill="#8a8f99" text-anchor="end"${SVGF}>${cnt}</text><text x="197" y="${y}" font-size="4.8" font-weight="700" text-anchor="end" fill="#12203a"${SVGF}>${n}</text>`
+    :`<text x="3" y="${y}" font-size="4.8" font-weight="700" fill="#12203a"${SVGF}>${n}</text><text x="12" y="${y}" font-size="4.2" fill="#8a8f99"${SVGF}>${cnt}</text><line x1="60" y1="${y+1}" x2="198" y2="${y+1}" stroke="#c9c2b2" stroke-width=".5" stroke-dasharray="1 1.5"/>`;y+=8.5};
+  hdr('Serving Team A','Rec Team B');ROT.forEach(n=>row(n));y+=5;hdr('Rec Team A','Serving Team B');ROT.forEach(n=>row(n,1));y+=6;
+  [['Missed Serve','+1','0'],['Receiving Team Wins Rally','−1','+1'],['Serving Team Wins Rally','−2','0'],['Service Ace','−3','0']].forEach((r,i)=>{const x=i%2?104:2,yy=y+Math.floor(i/2)*20;
+    s+=`<text x="${x}" y="${yy}" font-size="4.4" font-weight="700" fill="#12203a"${SVGF}>${r[0]}</text><text x="${x+4}" y="${yy+6.5}" font-size="3.8" fill="#4a5568"${SVGF}>Change in balls for server: ${r[1]}</text><text x="${x+4}" y="${yy+12}" font-size="3.8" fill="#4a5568"${SVGF}>Pts for receiving team: ${r[2]}</text>`});
+  const H=y+36;return svgOpen(W,H,o,'Seven Ball score sheet')+s+'</svg>';
+}
+function oneTwoOneSVG(o){o=o||{};let s='';const W=200;
+  const wheel=(cx,cy,team,labs,si)=>{const r=25;s+=`<text x="${cx}" y="${cy-r-3}" font-size="4.4" font-weight="700" text-anchor="middle" fill="#12203a" letter-spacing=".6"${SVGF}>${team}</text><circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="#1d2433" stroke-width="1"/>`;
+    for(let k=0;k<3;k++){const a=(30+60*k)*Math.PI/180;s+=`<line x1="${(cx-r*Math.sin(a)).toFixed(1)}" y1="${(cy+r*Math.cos(a)).toFixed(1)}" x2="${(cx+r*Math.sin(a)).toFixed(1)}" y2="${(cy-r*Math.cos(a)).toFixed(1)}" stroke="#8a8f99" stroke-width=".5"/>`}
+    labs.forEach((l,k)=>{const a=60*k*Math.PI/180,x=cx+r*.62*Math.sin(a),y=cy-r*.62*Math.cos(a);if(k===si)s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.6" fill="none" stroke="#c9971c" stroke-width=".9"/>`;s+=`<text x="${x.toFixed(1)}" y="${(y+1.5).toFixed(1)}" font-size="4" text-anchor="middle" fill="#4a5568"${SVGF}>${l}</text>`})};
+  wheel(34,38,'TEAM A',['L','OH','RS','M','OH','S'],5);wheel(34,104,'TEAM B',['M','OH','S','L','OH','RS'],2);
+  const x0=100,cw=40;s+=`<text x="${x0+cw/2}" y="14" font-size="5.4" font-weight="700" text-anchor="middle" fill="#12203a"${SVGF}>Team A</text><text x="${x0+cw*1.5}" y="14" font-size="5.4" font-weight="700" text-anchor="middle" fill="#12203a"${SVGF}>Team B</text><line x1="${x0+cw}" y1="6" x2="${x0+cw}" y2="${22+6*17}" stroke="#1d2433" stroke-width="1"/><line x1="${x0}" y1="20" x2="${x0+cw*2}" y2="20" stroke="#1d2433" stroke-width="1"/>`;
+  [3,6,4,1,5,2].forEach((n,i)=>{const y=23+i*17;s+=`<text x="${x0-6}" y="${y+9}" font-size="5" text-anchor="middle" fill="#12203a"${SVGF}>${n}</text><rect x="${x0+1}" y="${y}" width="${cw-2}" height="13" fill="#ffffff" stroke="#8a8f99" stroke-width=".6"/><rect x="${x0+cw+1}" y="${y}" width="${cw-2}" height="13" fill="#ffffff" stroke="#8a8f99" stroke-width=".6"/><text x="${x0+cw*2+6}" y="${y+9}" font-size="5" text-anchor="middle" fill="#12203a"${SVGF}>${[2,5,1,4,6,3][i]}</text>`});
+  return svgOpen(W,136,o,'1:2:1 score sheet')+s+'</svg>';
+}
+function drillVisual(d,o){o=o||{};if(d.sheet==='seven')return sevenSVG(o);if(d.sheet==='121')return oneTwoOneSVG(o);const g=dgFor(d);return g?dgSVG(g,Object.assign({cap:d.n},o)):''}
+
+/* ---------- the printable plan sheet ---------- */
+const QUOTES=[
+ ['Individual commitment to a group effort — that is what makes a team work, a company work, a society work, a civilization work.','Vince Lombardi'],
+ ['Be quick, but don\'t hurry.','John Wooden'],
+ ['Failing to prepare is preparing to fail.','John Wooden'],
+ ['Do not let what you cannot do interfere with what you can do.','John Wooden'],
+ ['It\'s not the will to win that matters — everyone has that. It\'s the will to prepare to win that matters.','Paul "Bear" Bryant'],
+ ['Practice does not make perfect. Only perfect practice makes perfect.','Vince Lombardi'],
+ ['Talent wins games, but teamwork and intelligence win championships.','Michael Jordan'],
+ ['The strength of the team is each individual member. The strength of each member is the team.','Phil Jackson'],
+ ['Hard work beats talent when talent doesn\'t work hard.','Tim Notke'],
+ ['Champions keep playing until they get it right.','Billie Jean King'],
+ ['You miss 100% of the shots you don\'t take.','Wayne Gretzky'],
+ ['Teamwork makes the dream work.','John C. Maxwell']
+];
+const qIndex=p=>p.quote!=null?p.quote%QUOTES.length:Math.floor(hash01(p.date+'quote')*QUOTES.length);
+function sheetTag(plan){if(plan.tag)return plan.tag;if(plan.kind==='tryout')return 'Tryouts';if(plan.kind==='prematch'&&plan.match)return 'Match prep '+plan.match;const t=(plan.top||[]).map(f=>FOCUS[f]).filter(Boolean).slice(0,2);return t.length?'Focus: '+t.join(' & '):''}
+function sheetHTML(plan){
+  const pre=(plan.pre||[]).filter(p=>byId(p.id)),preMin=pre.length?(+plan.preMin||0):0,tot=plan.blocks.reduce((s,b)=>s+b.min,0)+preMin;
+  const Q=QUOTES[qIndex(plan)],tag=sheetTag(plan),names=(plan.present||[]).map(id=>pById(id)).filter(Boolean).map(p=>p.name);
+  let off=preMin,n=0;
+  const cards=plan.blocks.map(b=>{const d=byId(b.id);if(!d)return'';n++;const t=plan.start?clock(plan.start,off)+', ':'';off+=b.min;const bul=d.b||d.h||[];
+    return `<article class="sd"><h3><span class="sd-n">${n}.</span> ${esc(d.x?(b.label||d.n):d.n)} <small>(${t}${b.min} min)</small></h3>${d.para?`<p>${esc(d.para)}</p>`:''}${!d.x&&bul.length&&!d.para?`<ul>${bul.map(x=>`<li>${esc(String(x).replace(/\.$/,''))}</li>`).join('')}</ul>`:''}${b.note?`<p class="sd-note">${esc(b.note)}</p>`:''}${d.x?'':`<div class="sd-fig">${drillVisual(d)}</div>`}</article>`}).join('');
+  return `<div class="sheet"><div class="sh-head"><div class="sh-team">${esc(S.program.team||'')}</div><div class="sh-t"><h1>Practice Plan</h1><div class="sh-sub">${esc(fmt(plan.date,{weekday:'long',month:'long',day:'numeric',year:'numeric'}).toUpperCase())} · ${tot} MIN TOTAL${tag?' · '+esc(tag.toUpperCase()):''}</div></div><div></div></div>
+   <div class="sh-quote">“${esc(Q[0])}” <b>— ${esc(Q[1])}</b></div>
+   <div class="sh-body"><aside class="sh-side">${pre.length?`<h4>Pre-practice (${preMin} min)</h4><ol>${pre.map(p=>`<li><span>${esc(byId(p.id).n)}</span><b> · ${esc(p.r)} reps</b></li>`).join('')}</ol>`:''}
+    <h4>Today's athletes</h4>${names.length?`<ul class="sh-ath">${names.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="sh-none">No athletes marked present</p>'}
+    ${(plan.topics||[]).length&&plan.kind!=='tryout'?`<h4>On the calendar</h4><ul class="sh-ath">${plan.topics.map(t=>`<li>${esc(t.t)}</li>`).join('')}</ul>`:''}${plan.note?`<h4>Notes</h4><p>${esc(plan.note)}</p>`:''}</aside>
+   <div class="sh-drills">${cards||'<p>No drills yet.</p>'}</div></div></div>`;
+}
+const SHEET_CSS=`.sheet{background:#fbf8f1;color:#1d2433;padding:26px 30px 30px;font:400 13px/1.45 Barlow,Arial,sans-serif;border-radius:6px;color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet h1{font:700 30px/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0;color:#12203a}
+.sh-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:12px;padding-bottom:12px;border-bottom:2px solid #12203a}
+.sh-team{font:700 22px/1.1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;color:#12203a;text-transform:uppercase}
+.sh-t{text-align:center}.sh-sub{font:700 11px/1.3 Barlow,Arial,sans-serif;letter-spacing:.12em;color:#c9971c;margin-top:8px}
+.sh-quote{margin:16px 0 18px;padding:10px 16px;border-left:3px solid #c9971c;border-right:3px solid #c9971c;background:#ffffff;font-style:italic;text-align:center}
+.sh-quote b{font-style:normal;color:#b07800}
+.sh-body{display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px}
+.sh-side h4{font:700 15px/1.2 "Barlow Condensed","Arial Narrow",Arial,sans-serif;text-transform:uppercase;border-bottom:2px solid #12203a;margin:0 0 8px;padding-bottom:3px;color:#12203a}
+.sh-side ol{margin:0 0 20px;padding-left:22px}.sh-side li{margin-bottom:6px}.sh-side ol li::marker{color:#b3261e;font-weight:700}
+.sh-side li b{white-space:nowrap;color:#12203a}.sh-ath{margin:0 0 20px;padding-left:18px}.sh-none{font-style:italic;color:#8a8f99;margin:0 0 20px}
+.sh-drills{columns:2;column-gap:24px}
+.sd{break-inside:avoid;page-break-inside:avoid;display:inline-block;width:100%;margin:0 0 20px}
+.sd h3{font:700 20px/1.15 "Barlow Condensed","Arial Narrow",Arial,sans-serif;text-transform:uppercase;margin:0 0 6px;color:#12203a}
+.sd h3 small{font:400 13px Barlow,Arial,sans-serif;text-transform:none;color:#4a5568}
+.sd ul{margin:0 0 10px;padding-left:18px}.sd li{margin:2px 0}.sd p{margin:0 0 10px}
+.sd-fig{background:#ffffff;border:1px solid #e3ddd0;border-radius:6px;padding:8px}.sd-fig svg{display:block;width:100%;height:auto}
+.sd-note{background:#fbecd6;padding:4px 8px;border-radius:4px}
+@media (max-width:760px){.sh-body{grid-template-columns:1fr}.sh-drills{columns:1}.sh-head{grid-template-columns:1fr}.sheet{padding:18px 14px}}
+@media print{.sh-drills{columns:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-items:start}.sd{display:block;margin-bottom:16px}.sh-head,.sh-quote{break-after:avoid}}
+`;
+function sheetDoc(plan){return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Practice plan ${esc(plan.date)}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap"><style>body{margin:0;background:#ffffff}${SHEET_CSS}@page{size:letter;margin:.35in}@media print{.sheet{padding:0;background:#ffffff}}</style></head><body>${sheetHTML(plan)}</body></html>`}
+document.head.insertAdjacentHTML('beforeend','<style>'+SHEET_CSS+'</style>');
+
+/* ---------- Word export in the plan-sheet format ---------- */
+async function planDocx(plan){
+  const D=newDoc(),R=D.R,P=D.P,b=[],pre=(plan.pre||[]).filter(p=>byId(p.id)),preMin=pre.length?(+plan.preMin||0):0,tot=plan.blocks.reduce((s,x)=>s+x.min,0)+preMin;
+  const Q=QUOTES[qIndex(plan)],tag=sheetTag(plan),names=(plan.present||[]).map(id=>pById(id)).filter(Boolean).map(p=>p.name);
+  if(S.program.team)b.push(P(R(S.program.team.toUpperCase(),{b:1,sz:24,c:'12203A'}),{after:0}));
+  b.push(P(R('PRACTICE PLAN',{b:1,sz:40,c:'12203A'}),{center:1,after:20}));
+  b.push(P(R([fmt(plan.date,{weekday:'long',month:'long',day:'numeric',year:'numeric'}).toUpperCase(),tot+' MIN TOTAL',tag.toUpperCase()].filter(Boolean).join('  ·  '),{b:1,sz:18,c:'B07800'}),{center:1,after:140}));
+  b.push(P(R('“'+Q[0]+'” ',{i:1})+R('— '+Q[1],{b:1,c:'B07800'}),{center:1,shade:'FFFFFF',after:200}));
+  let side='';
+  if(pre.length){side+=P(R('PRE-PRACTICE ('+preMin+' MIN)',{b:1,sz:22,c:'12203A'}),{after:60});pre.forEach((p,i)=>{side+=P(R((i+1)+'. ',{b:1,c:'B3261E'})+R(byId(p.id).n)+R(' · '+p.r+' reps',{b:1}),{after:40})})}
+  side+=P(R("TODAY'S ATHLETES",{b:1,sz:22,c:'12203A'}),{before:160,after:60});
+  side+=names.length?names.map(x=>P(R(x),{after:20})).join(''):P(R('No athletes marked present',{i:1,c:'8A8F99'}),{after:20});
+  if((plan.topics||[]).length&&plan.kind!=='tryout'){side+=P(R('ON THE CALENDAR',{b:1,sz:22,c:'12203A'}),{before:160,after:60});plan.topics.forEach(t=>{side+=P(R(t.t),{after:20})})}
+  if(plan.note){side+=P(R('NOTES',{b:1,sz:22,c:'12203A'}),{before:160,after:60})+P(R(plan.note),{after:20})}
+  let main='',off=preMin,n=0;
+  for(const x of plan.blocks){const d=byId(x.id);if(!d)continue;n++;const t=plan.start?clock(plan.start,off)+', ':'';off+=x.min;
+    main+=P(R(n+'. '+(d.x?(x.label||d.n):d.n).toUpperCase(),{b:1,sz:26,c:'12203A'})+R('  ('+t+x.min+' min)',{sz:20,c:'4A5568'}),{before:n>1?200:0,after:60,keep:1});
+    if(d.para)main+=P(R(d.para),{after:60,keep:1});
+    else if(!d.x)(d.b||d.h||[]).forEach(z=>{main+=P(R('•  '+String(z).replace(/\.$/,'')),{ind:200,after:20,keep:1})});
+    if(x.note)main+=P(R('Note: ',{b:1})+R(x.note),{shade:'FBECD6',keep:1});
+    if(!d.x){const svg=drillVisual(d,{exp:1,w:1000}),m=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/),ratio=m?(+m[2])/(+m[1]):.55;
+      try{const png=await svgPng(svg,1000,Math.round(1000*ratio));main+=P(D.img(png,4.6,+(4.6*ratio).toFixed(2)),{after:60})}catch(e){}}}
+  b.push(D.table([2700,7500],[[side,main||P(R('No drills yet.'))]],{plain:1}));
   b.push(P(R('After practice',{b:1,sz:24}),{before:320,keep:1}));
-  ['Went well','Still needs work','Drills that worked or did not work','Notes for next practice'].forEach(t=>{b.push(P(R(t+':',{b:1}),{before:140,keep:1}));b.push(P(R('_'.repeat(80),{c:'BBC4D3'}),{after:0,keep:1}));b.push(P(R('_'.repeat(80),{c:'BBC4D3'})))});
+  ['Went well','Still needs work','Drills that worked or did not work','Notes for next practice'].forEach(t=>{b.push(P(R(t+':',{b:1}),{before:140,keep:1}));b.push(P(R('_'.repeat(80),{c:'BBC4D3'}),{after:0,keep:1}))});
   return D.build(b);
 }
-async function saveFile(blob,fn){
+
+async function saveFile(blob,fn,msg){
   let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){}
-  if(dl){try{await dl.save({filename:fn,data:blob});toast('Saved. Open it in Word.')}catch(e){if(!e||e.code!=='declined')toast('Could not save the Word file here.')}return}
+  if(dl){try{await dl.save({filename:fn,data:blob});toast(msg||'Saved. Open it in Word.')}catch(e){if(!e||e.code!=='declined')toast('Could not save the Word file here.')}return}
   if(window.claude){toast('Saving files is not available in this view.');return}
-  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('Downloaded. Open it in Word.');
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast(msg||'Downloaded. Open it in Word.');
 }
 
 /* ---------- player handouts ---------- */
@@ -1175,8 +1424,8 @@ document.addEventListener('drop',e=>{const z=dropZone(e),files=hasFiles(e);if(fi
 
 function swapBlock(plan,i){
   const b=plan.blocks[i],inPlan=plan.blocks.map(x=>x.id),skip=(b.skip||[]).concat([b.id]);
-  let cs=allDrills().filter(d=>d.c.indexOf(b.focus)>=0&&fb(d.id).rating!=='ban'&&!inPlan.includes(d.id)&&!skip.includes(d.id)&&(b.focus==='warm'||d.c[0]!=='warm')&&!d.closer&&(!d.tryout||plan.kind==='tryout')&&(!d.pre||plan.kind==='prematch'));
-  if(!cs.length){skip.length=0;cs=allDrills().filter(d=>d.c.indexOf(b.focus)>=0&&fb(d.id).rating!=='ban'&&!inPlan.includes(d.id)&&(b.focus==='warm'||d.c[0]!=='warm')&&(!d.tryout||plan.kind==='tryout'))}
+  let cs=allDrills().filter(d=>!d.rp&&!d.x&&d.c.indexOf(b.focus)>=0&&fb(d.id).rating!=='ban'&&!inPlan.includes(d.id)&&!skip.includes(d.id)&&(b.focus==='warm'||d.c[0]!=='warm')&&!d.closer&&(!d.tryout||plan.kind==='tryout')&&(!d.pre||plan.kind==='prematch'));
+  if(!cs.length){skip.length=0;cs=allDrills().filter(d=>!d.rp&&!d.x&&d.c.indexOf(b.focus)>=0&&fb(d.id).rating!=='ban'&&!inPlan.includes(d.id)&&(b.focus==='warm'||d.c[0]!=='warm')&&(!d.tryout||plan.kind==='tryout'))}
   if(!cs.length)return false;
   cs.sort((x,y)=>(y.c[0]===b.focus)-(x.c[0]===b.focus)||y.g-x.g);
   b.id=cs[0].id;b.skip=skip;delete b.note;delete b.every;return true;
@@ -1348,36 +1597,73 @@ function debriefCard(c){
    <label class="f">Anything else from the match?<textarea id="deb_notes" data-keep></textarea></label>
    <div class="row"><button class="pri big" data-act="saveDeb" data-v="${c.prev.date}">Save and plan practice</button><button class="ghost" data-act="skipDeb" data-v="${c.prev.date}">Skip the debrief</button></div></section>`;
 }
-function planView(plan,c){
-  const tot=plan.blocks.reduce((s,b)=>s+b.min,0);let off=0;
-  const head=(plan.top||[]).map(f=>FOCUS[f]).slice(0,2).join(' and ');
-  let h=`<section class="card"><div class="row spread"><div class="stack"><div class="eyebrow">${KIND[plan.kind]?KIND[plan.kind][0]:'Practice'} · ${tot} minutes · ${plan.players} players</div>
-    <h3>${plan.kind==='tryout'?'Tryouts: '+esc(((plan.topics||[])[0]||{}).t||'evaluation'):head?'Focus: '+esc(head):'Balanced practice'}</h3>${(plan.topics||[]).length&&plan.kind!=='tryout'?`<div class="small">${plan.topics.map(t=>topicTag(t)+' '+esc(t.t)).join(' &nbsp; ')}</div>`:''}${plan.note?`<p class="small muted">${esc(plan.note)}</p>`:''}</div>
-    <div class="row"><button class="pri" data-act="word" data-v="${plan.date}">Download for Word</button><button data-act="copy">Copy as text</button>${window.claude?'':'<button data-act="download" id="dlbtn">Print</button>'}<button data-act="rebuild">Rebuild</button></div></div>
-   <p class="hint">Click a drill and press <kbd>Space</kbd> for another similar drill, or pick any drill under "Replace with".</p>
-   <ol class="plan">`;
-  plan.blocks.forEach((b,i)=>{
-    const d=byId(b.id);if(!d){off+=b.min;return}
-    const f=fb(d.id),inst=b.install&&allInst().find(x=>x.id===b.install);
-    h+=`<li class="blk ${f.rating==='ban'?'banned':''}" tabindex="0" data-blk="${i}" aria-label="${esc(d.n)}. Press space for another similar drill."><div class="blk-time"><b>${clock(plan.start,off)}</b><span>${b.min} min</span></div><div class="blk-body">
-      <div class="blk-head"><h3>${esc(d.n)}</h3><span class="tag">${FOCUS[b.focus]||''}</span>${inst?'<span class="tag hi">Install</span>':''}${f.everyday?'<span class="tag n">Every day</span>':''}${f.rating==='great'?'<span class="tag g">Works for us</span>':''}${f.rating==='meh'?'<span class="tag w">Did not work well</span>':''}${f.rating==='ban'?'<span class="tag b">Not running again</span>':''}</div>
-      ${(b.why||[]).length?`<p class="why">Why today: ${esc(b.why.join(' · '))}</p>`:''}
-      ${b.note?`<p class="note">${esc(b.note)}</p>`:''}
-      <p class="pi"><b>Purpose</b>${esc(d.w)}</p>
-      <p class="pi"><b>What we hope to improve</b>${esc(d.u)}</p>
-      <details id="det_${i}"><summary>How to run it</summary><ol>${(d.h||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${d.s?`<p><b>Score it:</b> ${esc(d.s)}</p>`:''}</details>
-      <p class="small"><a href="${esc(link(d))}" target="_blank" rel="noopener">${fb(d.id).link||d.link?'Open your link for this drill':'Watch how to run it (video search)'} ↗</a></p>
+const PK_CHIPS=[['','All'],['fav','My favorites'],['reps','Pre-practice reps'],['warm','Warm-up'],['serve','Serving'],['pass','Passing'],['set','Setting'],['attack','Hitting'],['block','Blocking'],['dig','Defense'],['trans','Transition'],['oos','Out of system'],['cover','Coverage'],['sys','6 v 6'],['comm','Games']];
+const isFav=id=>{const f=fb(id);return !!(f.fav||f.rating==='great'||f.everyday)};
+function pickerList(plan){
+  const q=(ui.dq||'').toLowerCase().trim(),f=ui.dskill||'',inP=new Set(plan.blocks.map(b=>b.id).concat((plan.pre||[]).map(p=>p.id)));
+  let ds=allDrills().filter(d=>!d.x&&fb(d.id).rating!=='ban'&&(!d.tryout||plan.kind==='tryout'));
+  if(f==='reps')ds=ds.filter(d=>d.rp);else if(f==='fav')ds=ds.filter(d=>isFav(d.id));else if(f)ds=ds.filter(d=>!d.rp&&d.c.includes(f));
+  if(q)ds=ds.filter(d=>(d.n+' '+d.c.map(c=>FOCUS[c]||'').join(' ')).toLowerCase().includes(q));
+  ds.sort((a,b)=>(fb(b.id).fav?1:0)-(fb(a.id).fav?1:0)||a.n.localeCompare(b.n));
+  return ds.map(d=>`<div class="pk ${inP.has(d.id)?'in':''}"><button class="pk-add" data-act="pAdd" data-v="${d.id}" title="Add to this practice"><span class="pk-n">${esc(d.n)}</span><span class="pk-m">${d.rp?(d.r||5)+' reps':d.m+'m'}</span></button><button class="pk-fav ${fb(d.id).fav?'on':''}" data-act="fav" data-v="${d.id}" aria-label="${fb(d.id).fav?'Remove from favorites':'Add to favorites'}: ${esc(d.n)}">${fb(d.id).fav?'★':'☆'}</button></div>`).join('')||'<p class="small muted">No drills match.</p>';
+}
+const ftag=f=>`<span class="tag ft-${f}">${esc(FOCUS[f]||f)}</span>`;
+function blockRow(plan,b,i){
+  const d=byId(b.id);if(!d)return'';const f=fb(d.id),open=ui.bopen===i,inst=b.install&&allInst().find(x=>x.id===b.install);
+  let h=`<li class="brow ${f.rating==='ban'?'banned':''}" tabindex="0" data-blk="${i}" aria-label="${esc(d.x?(b.label||d.n):d.n)}. Press space for a similar drill."><span class="hdl" data-drag="blk" data-i="${i}" title="Drag to reorder">⠿</span><span class="bn">${i+1}</span>
+   <div class="bmain">${d.x?`<input type="text" value="${esc(b.label||d.n)}" data-blabel="${i}" aria-label="Name of this block">`:`<button class="bname" data-act="bopen" data-v="${i}" aria-expanded="${open}">${esc(d.n)} <span aria-hidden="true">✎</span></button>`}
+    <div class="row small"><label class="row bmin"><input type="number" class="bnum" min="1" max="120" value="${b.min}" data-bmin="${i}" aria-label="Minutes"> min</label>${d.x?'':d.c.slice(0,2).map(ftag).join('')}${inst?'<span class="tag hi">Install</span>':''}${f.everyday?'<span class="tag n">Every day</span>':''}${f.rating==='great'?'<span class="tag g">Works for us</span>':''}${f.rating==='meh'?'<span class="tag w">Did not work well</span>':''}</div></div>
+   <button class="sm xbtn" data-act="rm" data-i="${i}" aria-label="Remove ${esc(d.n)}">×</button>`;
+  if(open&&!d.x)h+=`<div class="bdet">
+      ${(b.why||[]).length?`<p class="why">Why today: ${esc(b.why.join(' · '))}</p>`:''}${b.note?`<p class="note">${esc(b.note)}</p>`:''}
+      <div class="bdet-grid"><div><p class="pi"><b>Purpose</b>${esc(d.w)}</p>${d.u?`<p class="pi"><b>What we hope to improve</b>${esc(d.u)}</p>`:''}
+      <ol class="small">${(d.h||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${d.s?`<p class="small"><b>Score it:</b> ${esc(d.s)}</p>`:''}
+      <p class="small"><a href="${esc(link(d))}" target="_blank" rel="noopener">${f.link||d.link?'Open your link for this drill':'Watch how to run it (video search)'} ↗</a></p></div>
+      <div class="bdet-fig">${drillVisual(d)}</div></div>
       ${inst?`<div class="q"><b class="small">${esc(inst.n)}: where are we now?</b><div class="chips">${STAT.map((s,k)=>chip('inst',inst.id+':'+k,s,ist(inst.id)===k,k===3?'g':k===2?'w':'')).join('')}</div></div>`:''}
-      <div class="acts"><button class="sm" data-act="min" data-i="${i}" data-v="-5" aria-label="5 minutes shorter">−5</button><button class="sm" data-act="min" data-i="${i}" data-v="5" aria-label="5 minutes longer">+5</button><button class="sm" data-act="swap" data-i="${i}">Swap drill</button><button class="sm" data-act="up" data-i="${i}" aria-label="Move earlier">↑</button><button class="sm" data-act="rm" data-i="${i}">Remove</button><button class="sm ${f.everyday?'pri':''}" data-act="every" data-v="${d.id}">${f.everyday?'Running every day':'Run every day'}</button></div>
-      <label class="replace"><span class="muted">Replace with</span>${replaceSelect(plan,i,b)}</label>
+      <div class="acts"><button class="sm" data-act="swap" data-i="${i}">Swap for a similar drill</button><button class="sm ${f.everyday?'pri':''}" data-act="every" data-v="${d.id}">${f.everyday?'Running every day':'Run every day'}</button><label class="replace"><span class="muted">Replace with</span>${replaceSelect(plan,i,b)}</label></div>
       <div class="acts"><span class="small muted">How did it go?</span>${chip('rate',d.id+':great','Worked great',f.rating==='great','g')}${chip('rate',d.id+':meh','Did not work well',f.rating==='meh','w')}${chip('rate',d.id+':ban','Never run again',f.rating==='ban','b')}</div>
-      ${f.rating?`<input type="text" data-fbnote="${d.id}" value="${esc(f.note||'')}" placeholder="What happened? (saved with this drill)" aria-label="Note about this drill">`:''}
-    </div></li>`;off+=b.min;
-  });
-  h+=`</ol><p class="small muted">Water goes inside the transitions. End time: ${clock(plan.start,off)}${plan.start?'':' elapsed'}.</p>
-   <div class="row">${plan.done?'<span class="tag g">Practice logged</span><span class="small muted">Rate the drills above so the next plan learns from today.</span>':'<button class="pri" data-act="done">Practice is done, log it</button>'}</div>${plan.done?reviewBlock(plan):''}</section>`;
+      ${f.rating?`<input type="text" data-fbnote="${d.id}" value="${esc(f.note||'')}" placeholder="What happened? (saved with this drill)" aria-label="Note about this drill">`:''}</div>`;
+  return h+'</li>';
+}
+function planView(plan,c){
+  const pre=plan.pre||[],preMin=pre.length?(+plan.preMin||0):0,tot=plan.blocks.reduce((s,b)=>s+b.min,0)+preMin,roster=S.lineup.roster,pres=plan.present||[];
+  const head=(plan.top||[]).map(f=>FOCUS[f]).slice(0,2).join(' and ');
+  let h=`<section class="card"><div class="row spread"><div class="stack"><div class="eyebrow">${KIND[plan.kind]?KIND[plan.kind][0]:'Practice'} · ${tot} min total</div>
+    <h3>${plan.kind==='tryout'?'Tryouts: '+esc(((plan.topics||[])[0]||{}).t||'evaluation'):head?'Focus: '+esc(head):'Balanced practice'}</h3>${(plan.topics||[]).length&&plan.kind!=='tryout'?`<div class="small">${plan.topics.map(t=>topicTag(t)+' '+esc(t.t)).join(' &nbsp; ')}</div>`:''}${plan.note?`<p class="small muted">${esc(plan.note)}</p>`:''}</div>
+    <div class="row"><button class="pri big" data-act="viewPlan" data-v="${plan.date}">View my practice</button><button data-act="rebuild">Rebuild</button></div></div></section>
+   <div class="bld"><section class="card pk-panel" aria-label="Add drills"><h3>Add drills</h3>
+    <button class="dash" data-act="talk">+ Add a team talk or break</button>
+    <input type="search" id="dsearch" placeholder="Search drills…" value="${esc(ui.dq||'')}" aria-label="Search drills">
+    <div class="chips pk-chips">${PK_CHIPS.map(x=>chip('dskill',x[0],x[1],(ui.dskill||'')===x[0])).join('')}</div>
+    <div class="pklist" id="pklist">${pickerList(plan)}</div><p class="small muted">Click a drill to add it. ☆ marks a favorite.</p></section>
+   <section class="card"><div class="row spread"><h3>Practice drills</h3><span class="small muted">${tot} min</span></div>
+    <p class="hint">Drag <b>⠿</b> to reorder. Click a drill's name for details and its diagram. Focus a drill and press <kbd>Space</kbd> for a similar one.</p>
+    <div class="pre-box"><div class="row spread"><b>Pre-practice</b><label class="row small">Minutes <input type="number" class="bnum" data-premin="1" min="0" max="45" value="${+plan.preMin||0}"></label></div>
+     <ol class="bl" data-list="pre">${pre.map((p,i)=>{const d=byId(p.id);return d?`<li class="brow pre" data-pi="${i}"><span class="hdl" data-drag="pre" data-i="${i}" title="Drag to reorder">⠿</span><span class="bn">${i+1}</span><span class="bmain"><span class="bname plain">${esc(d.n)}</span></span><span class="row small"><input type="number" class="bnum" min="1" max="50" value="${esc(p.r)}" data-preps="${i}" aria-label="Reps for ${esc(d.n)}"> reps<button class="sm xbtn" data-act="preRm" data-v="${i}" aria-label="Remove ${esc(d.n)}">×</button></span></li>`:''}).join('')}</ol>
+     <div class="row">${pre.length?'':'<span class="small muted">No pre-practice reps.</span>'}<button class="sm" data-act="preUsual">Use my usual pre-practice</button>${pre.length?'<button class="sm ghost" data-act="preSave">Save this as my usual</button>':''}<button class="sm ghost" data-act="dskill" data-v="reps">Add reps</button></div></div>
+    <ol class="bl" data-list="blk">${plan.blocks.map((b,i)=>blockRow(plan,b,i)).join('')||'<li class="small muted">No drills yet. Pick some on the left.</li>'}</ol>
+    <div class="q"><b>Who's here today</b>${roster.length?`<div class="chips">${roster.map(p=>chip('present',p.id,p.name,pres.includes(p.id))).join('')}</div>`:'<p class="small muted">Add your roster on the Lineup tab to mark who is at practice.</p>'}</div>
+    <div class="row" style="margin-top:6px"><button class="pri big" data-act="viewPlan" data-v="${plan.date}">View my practice</button><button data-act="word" data-v="${plan.date}">Download for Word</button><button data-act="copy">Copy as text</button></div>
+    <div class="row" style="margin-top:6px">${plan.done?'<span class="tag g">Practice logged</span><span class="small muted">Rate the drills so the next plan learns from today.</span>':'<button data-act="done">Practice is done, log it</button>'}</div>${plan.done?reviewBlock(plan):''}</section></div>`;
   return h;
 }
+V.plan=function(){
+  const d=ui.date,m=calMap()[d];
+  const bar=`<div class="daybar"><button data-act="day" data-v="-1" aria-label="Previous day">‹</button><h2>${esc(fmt(d))}</h2><button data-act="day" data-v="1" aria-label="Next day">›</button></div>`;
+  if(!S.plans[d]&&!(m&&(m.type==='practice'||m.type==='tryout')))return `<section class="card noprint">${bar}<p class="muted">No practice on this day.</p><div class="row"><button class="pri" data-act="editPlan" data-v="${d}">Plan a practice for this day</button><a href="#calendar"><button>Back to the calendar</button></a></div></section>`;
+  const plan=ensurePlan(d);
+  return `<section class="card noprint"><div class="row spread">${bar}<div class="row"><button data-act="editPlan" data-v="${d}">Change drills</button><button data-act="quote">New quote</button><button data-act="print">Print</button><button data-act="sheetFile">Download to print</button><button class="pri" data-act="word" data-v="${d}">Download for Word</button></div></div></section><div class="sheet-wrap">${sheetHTML(plan)}</div>`;
+};
+let bd=null;
+document.addEventListener('pointerdown',e=>{const hd=e.target.closest&&e.target.closest('[data-drag]');if(!hd)return;e.preventDefault();const li=hd.closest('li');bd={list:hd.dataset.drag,from:+hd.dataset.i,ol:li.parentElement,to:+hd.dataset.i,li};li.classList.add('dragging')});
+document.addEventListener('pointermove',e=>{if(!bd)return;e.preventDefault();const rows=[...bd.ol.children];let k=rows.length;
+  for(let j=0;j<rows.length;j++){const r=rows[j].getBoundingClientRect();if(e.clientY<r.top+r.height/2){k=j;break}}
+  bd.to=k>bd.from?k-1:k;rows.forEach(r=>r.classList.remove('drop','drop-end'));if(k<rows.length)rows[k].classList.add('drop');else rows[rows.length-1].classList.add('drop-end')});
+const endBd=()=>{if(!bd)return;const b=bd;bd=null;[...b.ol.children].forEach(r=>r.classList.remove('drop','drop-end','dragging'));const p=curPlan();if(!p||b.to===b.from)return;
+  const arr=b.list==='pre'?p.pre:p.blocks,[x]=arr.splice(b.from,1);arr.splice(b.to,0,x);ui.bopen=null;savePlan()};
+document.addEventListener('pointerup',endBd);document.addEventListener('pointercancel',endBd);
+document.addEventListener('input',e=>{if(e.target.id!=='dsearch')return;ui.dq=e.target.value;const el=document.getElementById('pklist'),p=curPlan();if(el&&p)el.innerHTML=pickerList(p)});
 
 function reviewBlock(plan){
   const r=Object.assign({needs:[],better:[],notes:''},plan.review),fs=[...new Set(plan.blocks.map(b=>b.focus).filter(f=>FKEYS.indexOf(f)>=0))];
@@ -1425,13 +1711,13 @@ function calDayCard(d,m){
     h+=`<label class="f">Notes for this day<textarea data-calday="notes" placeholder="Example: gym until 4:30, two players at a college visit">${esc(o.notes||'')}</textarea></label>`;
     const p=plan||buildPlan(d,defaultArgs(d,x.topics));
     h+=`<div class="q"><b>${plan?(plan.done?'Practice plan (done)':'Practice plan'):'What the practice would look like'}</b><ol class="stack small" style="margin:0;padding-left:20px">${p.blocks.map(b=>{const dr=byId(b.id);return dr?`<li>${esc(dr.n)} <span class="muted">· ${b.min} min</span></li>`:''}).join('')}</ol>${plan&&!x.auto?'<p class="small muted">The plan was built before your latest changes. Open it and choose Rebuild to use them.</p>':''}</div>
-     <div class="row"><button class="pri" data-act="goto" data-v="${d}">${plan?'Open practice plan':'Build practice plan'}</button><button data-act="word" data-v="${d}">Download for Word</button>${!x.auto&&x.type!=='tryout'?'<button class="ghost" data-act="calReset">Reset to suggested</button>':''}</div>`;
+     <div class="row"><button class="pri" data-act="editPlan" data-v="${d}">${plan?'Change drills':'Plan this practice'}</button><button data-act="viewPlan" data-v="${d}">View my practice</button><button data-act="word" data-v="${d}">Download for Word</button>${!x.auto&&x.type!=='tryout'?'<button class="ghost" data-act="calReset">Reset to suggested</button>':''}</div>`;
   }
   if(x.type!=='game')h+=`<div class="q"><b>Add a game on this day</b><div class="row"><input type="text" id="cg_opp" data-keep placeholder="Opponent" aria-label="Opponent"><select id="cg_ha" data-keep aria-label="Home or away"><option value="home">Home</option><option value="away">Away</option></select><input type="text" id="cg_time" data-keep placeholder="5:30 PM" size="8" aria-label="Game time"><button data-act="calAddGame">Add game</button></div></div>`;
   return h+'</section>';
 }
 function replaceSelect(plan,i,b){
-  const inPlan=plan.blocks.map(x=>x.id),ok=d=>fb(d.id).rating!=='ban'&&!inPlan.includes(d.id)&&(!d.tryout||plan.kind==='tryout');
+  const inPlan=plan.blocks.map(x=>x.id),ok=d=>!d.rp&&!d.x&&fb(d.id).rating!=='ban'&&!inPlan.includes(d.id)&&(!d.tryout||plan.kind==='tryout');
   const sim=allDrills().filter(d=>ok(d)&&d.c.indexOf(b.focus)>=0),rest=allDrills().filter(d=>ok(d)&&d.c.indexOf(b.focus)<0);
   const groups={};rest.forEach(d=>{(groups[d.c[0]]=groups[d.c[0]]||[]).push(d)});
   const opt=d=>`<option value="${d.id}">${esc(d.n)}${fb(d.id).rating==='great'?' ★':''}</option>`;
@@ -1566,6 +1852,20 @@ function planHTML(plan){
 const A={
   day(v){ui.date=addDays(ui.date,+v);ui.rebuild=false;render()},
   goto(v){ui.date=v;ui.rebuild=false;go('today')},
+  pAdd(v){const p=curPlan(),d=byId(v);if(!p||!d)return;if(d.rp){p.pre=p.pre||[];if(!p.preMin)p.preMin=S.drills.preMin||10;p.pre.push({id:d.id,r:d.r||5})}else p.blocks.push({id:d.id,min:d.m,focus:d.c[0],why:['Picked by you']});savePlan();toast(d.n+' added')},
+  talk(){const p=curPlan();if(!p)return;p.blocks.push({id:'talk',min:5,focus:'comm',label:'Team talk',why:[]});savePlan()},
+  fav(v){setFb(v,{fav:!fb(v).fav});const el=document.getElementById('pklist'),p=curPlan();if(el&&p)el.innerHTML=pickerList(p);else render()},
+  dskill(v){ui.dskill=ui.dskill===v?'':v;render()},
+  preRm(v){curPlan().pre.splice(+v,1);savePlan()},
+  preUsual(){const p=curPlan();p.pre=clone(S.drills.pre||[]);p.preMin=S.drills.preMin||10;savePlan()},
+  preSave(){const p=curPlan();S.drills.pre=clone(p.pre||[]);S.drills.preMin=p.preMin||10;persist('drills');toast('Saved. New plans start with this pre-practice.')},
+  bopen(v){ui.bopen=ui.bopen===+v?null:+v;render()},
+  present(v){const p=curPlan();p.present=p.present||[];tog(p.present,v);savePlan()},
+  viewPlan(v){ui.date=v||ui.date;ensurePlan(ui.date);go('plan')},
+  editPlan(v){ui.date=v||ui.date;ensurePlan(ui.date);ui.rebuild=false;go('today')},
+  quote(){const p=curPlan();p.quote=(qIndex(p)+1)%QUOTES.length;savePlan()},
+  print(){try{window.print()}catch(e){toast('Printing is blocked here. Use "Download to print".')}},
+  async sheetFile(){const p=curPlan();if(!p)return;await saveFile(new Blob([sheetDoc(p)],{type:'text/html'}),'Practice plan '+p.date+'.html','Saved. Open it in your browser and print.')},
   force(){ui.force[ui.date]=true;render()},
   ci1(v,el){ui.ci[el.dataset.g]=ui.ci[el.dataset.g]===v&&el.dataset.g==='pq'?'':v;render()},
   ciN(v,el){tog(ui.ci[el.dataset.g],v);render()},
@@ -1659,11 +1959,15 @@ const A={
   hAdd(v){const a=hk(v);a.push(v==='calls'?{call:'',who:'',where:'',tempo:''}:v==='plays'?{name:'',desc:''}:{sig:'fist',meaning:''});persist('handouts');render()},
   hDel(v){const p=v.split(':');hk(p[0]).splice(+p[1],1);persist('handouts');render()},
   async hWord(v){toast('Building the Word file…');try{const blob=await handoutDocx(v==='all'?'all':ui.hv);await saveFile(blob,v==='all'?'Player handouts.docx':({defense:(DEFS.find(x=>x[0]===ui.hdef)||['',''])[1].replace(/[()]/g,'')+' defense',sr:'Serve receive',calls:'Setter calls and plays',signals:'Setter hand signals'}[ui.hv])+'.docx')}catch(e){toast('Could not build the Word file here.')}},
-  async word(v){const d=v||ui.date,plan=ensurePlan(d),blob=planDocx(plan),fn='Practice plan '+d+'.docx';
+  async word(v){const d=v||ui.date,plan=ensurePlan(d),blob=await planDocx(plan),fn='Practice plan '+d+'.docx';
     await saveFile(blob,fn);render()}
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=A[el.dataset.act];if(f)f(el.dataset.v,el)});
 document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.bmin!=null){const p=curPlan(),b=p&&p.blocks[+t.dataset.bmin];if(b){b.min=clamp(+t.value||1,1,120);savePlan()}return}
+  if(t.dataset.preps!=null){const p=curPlan(),r=p&&p.pre&&p.pre[+t.dataset.preps];if(r){r.r=clamp(+t.value||1,1,100);savePlan()}return}
+  if(t.dataset.premin!=null){const p=curPlan();if(p){p.preMin=clamp(+t.value||0,0,60);savePlan()}return}
+  if(t.dataset.blabel!=null){const p=curPlan(),b=p&&p.blocks[+t.dataset.blabel];if(b){b.label=t.value.trim()||'Team talk';savePlan()}return}
   if(t.id==='datepick'&&t.value){ui.date=t.value;ui.rebuild=false;render()}
   else if((t.id==='file'||t.id==='file2')&&t.files[0]){importFile(t.files[0]);t.value=''}
   else if(t.id==='impYear'){ui.impYear=clamp(+t.value||ui.impYear,2020,2100);render()}
@@ -1686,9 +1990,9 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.dataset.rvnote){const p=S.plans[t.dataset.rvnote];if(p){p.review=Object.assign({needs:[],better:[],notes:''},p.review,{notes:t.value});persist('plans/'+p.date)}}
   else if(t.dataset.fblink){const v=t.value.trim();if(v&&!/^https?:\/\//i.test(v)){toast('Links need to start with https://');return}setFb(t.dataset.fblink,{link:v});render()}
 });
-document.addEventListener('keydown',e=>{if(e.key!==' '&&e.code!=='Space')return;const li=e.target&&e.target.closest?e.target.closest('.blk[data-blk]'):null;if(!li||e.target!==li)return;
+document.addEventListener('keydown',e=>{if(e.key!==' '&&e.code!=='Space')return;const li=e.target&&e.target.closest?e.target.closest('[data-blk]'):null;if(!li||e.target!==li)return;
   e.preventDefault();const p=curPlan(),i=+li.dataset.blk;if(!p)return;if(!swapBlock(p,i)){toast('No other drill for this focus. Add one on the Drills tab.');return}
-  p.blocks[i].why=['Swapped in with the space bar'];savePlan();const n=document.querySelector('.blk[data-blk="'+i+'"]');if(n)n.focus({preventScroll:true})});
+  p.blocks[i].why=['Swapped in with the space bar'];savePlan();const n=document.querySelector('[data-blk="'+i+'"]');if(n)n.focus({preventScroll:true})});
 document.addEventListener('focusout',()=>{if(needRender)setTimeout(()=>{if(needRender)softRender()},50)});
 window.addEventListener('hashchange',route);
 
