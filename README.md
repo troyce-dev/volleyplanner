@@ -15,6 +15,9 @@ self-contained page (`index.html`, no build step) that saves everything on the d
   will cover (tryout evaluations, then system installs and reviews, match prep the day before a game, fixes
   after a game). Tap a day to change it, add items or notes, add or remove a game, or change the dates in
   Season settings.
+- **Drill bank**: about 65 built-in drills plus 191 drills summarized from the free posts on
+  [The Art of Coaching Volleyball](https://www.theartofcoachingvolleyball.com/category/drill/). Each of those credits the coach
+  and links to the original post for the full write-up and video. Filter by "Art of Coaching" or search by name, coach or purpose.
 - **Practice builder**: tap a calendar day, then **Change drills**. Search or filter the drill bank (favorites,
   pre-practice reps, or a skill), tap a drill to add it, drag ⠿ to reorder, set minutes, add a team talk, or press
   Space on a drill for a similar one. The pre-practice list (footwork and ball-control reps) has its own reps and
