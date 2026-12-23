@@ -18,6 +18,9 @@ self-contained page (`index.html`, no build step) that saves everything on the d
 - **Drill bank**: about 65 built-in drills plus 191 drills summarized from the free posts on
   [The Art of Coaching Volleyball](https://www.theartofcoachingvolleyball.com/category/drill/). Each of those credits the coach
   and links to the original post for the full write-up and video. Filter by "Art of Coaching" or search by name, coach or purpose.
+- **Video review** (Video tab): pick a player, add a clip, mark the rep, and get feedback on still frames from it
+  (in the Claude version of the planner). Fixes can be added to the player's tip card. On this site, clips are kept
+  in this browser only.
 - **Coaching toolbox** (Toolbox tab): philosophy and practice notes, skill cues with "what you see → what to say" fixes,
   systems, a season guide that adds a "Season guide" topic to calendar practices, sample practice plans, and tip cards
   for each athlete. Position handouts (setter, outside, middle, opposite, libero, DS) are on the Handouts tab.
