@@ -18,6 +18,10 @@ self-contained page (`index.html`, no build step) that saves everything on the d
 - **Drill bank**: about 65 built-in drills plus 191 drills summarized from the free posts on
   [The Art of Coaching Volleyball](https://www.theartofcoachingvolleyball.com/category/drill/). Each of those credits the coach
   and links to the original post for the full write-up and video. Filter by "Art of Coaching" or search by name, coach or purpose.
+- **Coaching toolbox** (Toolbox tab): philosophy and practice notes, skill cues with "what you see → what to say" fixes,
+  systems, a season guide that adds a "Season guide" topic to calendar practices, sample practice plans, and tip cards
+  for each athlete. Position handouts (setter, outside, middle, opposite, libero, DS) are on the Handouts tab.
+  The coaching content comes from a private toolbox file that is not in this repository; load it on the Toolbox tab.
 - **Practice builder**: tap a calendar day, then **Change drills**. Search or filter the drill bank (favorites,
   pre-practice reps, or a skill), tap a drill to add it, drag ⠿ to reorder, set minutes, add a team talk, or press
   Space on a drill for a similar one. The pre-practice list (footwork and ball-control reps) has its own reps and

@@ -214,6 +214,7 @@ button.dash{border:2px dashed var(--line);background:transparent;color:var(--acc
 @media print{header.top,.noprint,#toast{display:none!important}body{background:#fff!important}main,#view{padding:0!important;gap:0!important}.wrap{max-width:none!important;padding:0!important}.sheet{padding:0!important;background:#fff!important;border-radius:0}.sheet-wrap{overflow:visible}@page{size:letter;margin:.35in}}
 .tag.aoc{background:#fdf0dc;color:#7a4b00;border-color:#f0d3a0}
 #lsearch{width:100%}
+.tag.gms{background:#e7efe0;color:#2f5a1c}
 </style>
 
 </head>
@@ -221,7 +222,7 @@ button.dash{border:2px dashed var(--line);background:transparent;color:var(--acc
 <header class="top"><div class="wrap">
   <div class="top-row"><h1>Practice Planner</h1><span class="team" id="teamname"></span><span class="sync" id="sync">Connecting…</span></div>
   <nav class="tabs" id="tabs">
-    <a href="#calendar">Calendar</a><a href="#today">Day plan</a><a href="#schedule">Schedule</a><a href="#drills">Drills</a><a href="#systems">Systems</a><a href="#lineup">Lineup</a><a href="#handouts">Handouts</a><a href="#program">Program</a><a href="#season">Season</a>
+    <a href="#calendar">Calendar</a><a href="#today">Day plan</a><a href="#schedule">Schedule</a><a href="#drills">Drills</a><a href="#systems">Systems</a><a href="#lineup">Lineup</a><a href="#handouts">Handouts</a><a href="#toolbox">Toolbox</a><a href="#program">Program</a><a href="#season">Season</a>
   </nav>
 </div></header>
 <div class="wrap"><main id="view"></main></div>
@@ -786,7 +787,7 @@ const TRY_TOPICS=[
  [{k:'tryout',f:'pass',t:'Ball control and passing evaluation'},{k:'tryout',f:'serve',t:'Serving evaluation'},{k:'tryout',f:'comm',t:'Athletic testing and competitive games'}],
  [{k:'tryout',f:'set',t:'Setting and hitting by position'},{k:'tryout',f:'block',t:'Blocking footwork evaluation'},{k:'tryout',f:'dig',t:'Defense and pursuit evaluation'}],
  [{k:'tryout',f:'sys',t:'6v6 game-play evaluation with rotating lineups'},{k:'tryout',f:'pass',t:'Serve receive under pressure'},{k:'tryout',f:'comm',t:'Final evaluations and roster decisions'}]];
-const KL={install:'Install',review:'Review',fix:'Fix',focus:'Focus',prep:'Match prep',tryout:'Tryouts',carry:'Carry over',debrief:'Debrief',note:'Coach'};
+const KL={install:'Install',review:'Review',fix:'Fix',focus:'Focus',prep:'Match prep',tryout:'Tryouts',carry:'Carry over',debrief:'Debrief',note:'Coach',guide:'Season guide'};
 const CYCLE=[['pass','dig'],['attack','block'],['serve','trans'],['oos','cover'],['set','comm']];
 const TYPES=['match','tournament','playoff','scrimmage','practice','off'];
 
@@ -796,12 +797,13 @@ const DEF={
  schedule:{events:[]}, drills:{custom:[],fb:{},pre:PRE_DEFAULT.map(id=>({id,r:5})),preMin:10}, installs:{status:{},custom:[]},
  calendar:{tryoutStart:'2027-08-16',tryoutDays:3,seasonEnd:'',sunday:true,start:'',days:{}},
  handouts:{},
+ athletes:{},
  lineup:{roster:[],slots:{},useL:true,pos:{}}
 };
-const S={program:clone(DEF.program),schedule:clone(DEF.schedule),drills:clone(DEF.drills),installs:clone(DEF.installs),calendar:clone(DEF.calendar),handouts:{},lineup:clone(DEF.lineup),plans:{},debriefs:{}};
+const S={program:clone(DEF.program),schedule:clone(DEF.schedule),drills:clone(DEF.drills),installs:clone(DEF.installs),calendar:clone(DEF.calendar),handouts:{},athletes:{},lineup:clone(DEF.lineup),plans:{},debriefs:{}};
 const ui={tab:'calendar',dq:'',dskill:'',bopen:null,lrot:1,lmode:'sr',lsel:null,hv:'defense',hdef:'perimeter',hsit:'oh',hrot:1,calSel:null,calMonth:null,date:TODAY,keep:{},ci:{energy:'normal',extra:[],opp:[],pq:''},deb:{result:'',rate:{},lost:[],stuck:[]},imp:null,impYear:new Date().getFullYear(),filter:'all',force:{},rebuild:false,addDrill:false,addEvent:false};
 const LS='vb-practice-planner.v1';
-const DOCS={program:'season/program',schedule:'season/schedule',drills:'season/drills',installs:'season/installs',calendar:'season/calendar',handouts:'season/handouts',lineup:'season/lineup'};
+const DOCS={program:'season/program',schedule:'season/schedule',drills:'season/drills',installs:'season/installs',calendar:'season/calendar',handouts:'season/handouts',athletes:'season/athletes',lineup:'season/lineup'};
 let db=null,mode='connecting',readOnly=false,needRender=false;
 const pend={},chain={},pushed={};
 const merge=(def,data)=>{const o=Object.assign(clone(def),clone(data||{}));for(const k in def){if(def[k]&&typeof def[k]==='object'&&!Array.isArray(def[k]))o[k]=Object.assign(clone(def[k]),o[k]||{})}return o};
@@ -858,7 +860,7 @@ const byId=id=>allDrills().find(d=>d.id===id);
 const fb=id=>S.drills.fb[id]||{};
 const setFb=(id,patch)=>{S.drills.fb[id]=Object.assign({},S.drills.fb[id],patch);persist('drills')};
 const linkTxt=d=>fb(d.id).link?'Open your link':d.src==='aoc'?'Watch it on The Art of Coaching Volleyball':d.link?'Open the link for this drill':'Watch how to run it (video search)';
-const srcLine=d=>d.src==='aoc'?`<p class="small muted">From The Art of Coaching Volleyball${d.by?', with '+esc(d.by):''}. Summarized here; the full drill and video are on their site.</p>`:'';
+const srcLine=d=>(d.tips&&d.tips.length?`<div class="small"><b>Coaching tips</b><ul>${d.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:'')+(d.ref?`<p class="small muted">${esc(d.ref)}</p>`:'')+(d.src==='aoc'?`<p class="small muted">From The Art of Coaching Volleyball${d.by?', with '+esc(d.by):''}. Summarized here; the full drill and video are on their site.</p>`:'');
 const link=d=>fb(d.id).link||d.link||('https://www.youtube.com/results?search_query='+encodeURIComponent(d.q||('volleyball drill '+d.n)));
 const allInst=()=>INSTALLS.concat(S.installs.custom||[]);
 const ist=id=>S.installs.status[id]||0;
@@ -1033,6 +1035,7 @@ function calMap(){
   return m;
 }
 function projectSeason(){
+  for(const k in guideCtr)delete guideCtr[k];
   const m=calMap(),C=S.calendar,dates=Object.keys(m).sort();
   const sched=new Set();dates.forEach(d=>{((C.days[d]||{}).topics||[]).forEach(t=>{if(t.inst&&t.k==='install')sched.add(t.inst)})});
   const queue=allInst().filter(i=>(ist(i.id)===0||ist(i.id)===2)&&!sched.has(i.id)).sort((x,y)=>(ist(x.id)===2?0:1)-(ist(y.id)===2?0:1));
@@ -1066,6 +1069,7 @@ function projectSeason(){
         if(queue.length){const i=queue.shift();news.push(i);T.push(inst(i,'install'))}
         fill(3);
       }
+      if(T.length<4){const g=guideTopic(d);if(g&&!T.some(t=>t.t===g.t))T.push(g)}
       T=T.slice(0,4);
     }
     if(u){T=u;news=u.filter(t=>t.k==='install'&&t.inst).map(t=>allInst().find(i=>i.id===t.inst)).filter(Boolean)}
@@ -1227,7 +1231,7 @@ function sheetHTML(plan){
    <div class="sh-quote">“${esc(Q[0])}” <b>— ${esc(Q[1])}</b></div>
    <div class="sh-body"><aside class="sh-side">${pre.length?`<h4>Pre-practice (${preMin} min)</h4><ol>${pre.map(p=>`<li><span>${esc(byId(p.id).n)}</span><b> · ${esc(p.r)} reps</b></li>`).join('')}</ol>`:''}
     <h4>Today's athletes</h4>${names.length?`<ul class="sh-ath">${names.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="sh-none">No athletes marked present</p>'}
-    ${(plan.topics||[]).length&&plan.kind!=='tryout'?`<h4>On the calendar</h4><ul class="sh-ath">${plan.topics.map(t=>`<li>${esc(t.t)}</li>`).join('')}</ul>`:''}${plan.note?`<h4>Notes</h4><p>${esc(plan.note)}</p>`:''}</aside>
+    ${(plan.topics||[]).length&&plan.kind!=='tryout'?`<h4>On the calendar</h4><ul class="sh-ath">${plan.topics.map(t=>`<li>${esc(t.t)}</li>`).join('')}</ul>`:''}${sheetCues(plan)}${plan.note?`<h4>Notes</h4><p>${esc(plan.note)}</p>`:''}</aside>
    <div class="sh-drills">${cards||'<p>No drills yet.</p>'}</div></div></div>`;
 }
 const SHEET_CSS=`.sheet{background:#fbf8f1;color:#1d2433;padding:26px 30px 30px;font:400 13px/1.45 Barlow,Arial,sans-serif;border-radius:6px;color-scheme:light;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -1446,13 +1450,17 @@ async function handoutDocx(which){
     const rows=[['Signal','Meaning'].map(h=>P(R(h,{b:1,c:'FFFFFF'}),{after:0}))];
     for(const g of HV('signals')){const png=await svgPng(handSVG(g.sig,{exp:1,w:160}),160,Math.round(160*52/42));rows.push([P(D.img(png,0.55,0.68),{center:1,after:0})+P(R((SIGS.find(x=>x[0]===g.sig)||['',''])[1],{sz:16,c:'56637B'}),{center:1,after:0}),P(R(g.meaning,{b:1}),{after:0})])}
     b.push(D.table([2000,8200],rows,{head:1}));};
-  const list=which==='all'?['perimeter','middle','rotational','sr','calls','signals']:[which==='defense'?ui.hdef:which];
+  const posDoc=p=>{const H=posGet(p),nm=(POS.find(x=>x[0]===p)||['',''])[1];title(nm,'Position handout');
+    AREAN.filter(a=>(H.areas[a]||[]).length).forEach(a=>{b.push(P(R(a[0].toUpperCase()+a.slice(1),{b:1,sz:26}),{before:160,keep:1}));H.areas[a].forEach(t=>b.push(P(R('•  ')+R(t),{ind:300,after:30})))});
+    const sk=(POS_SK[p]||[]).filter(k=>skillData(k).cues.length).slice(0,4);if(sk.length){b.push(P(R('Your key cues',{b:1,sz:26}),{before:200,keep:1}));sk.forEach(k=>{b.push(P(R(SKN[k],{b:1}),{before:80,keep:1}));skillData(k).cues.slice(0,5).forEach(c=>b.push(P(R('•  ')+R(c),{ind:300,after:20})))})}
+    if(H.note){b.push(P(R('From your coach',{b:1,sz:26}),{before:200,keep:1}));b.push(P(R(H.note)))}};
+  const list=which==='all'?['perimeter','middle','rotational','sr','calls','signals'].concat(PACK?POS.map(x=>'pos:'+x[0]):[]):which==='pos'?[(ui.hpos?'pos:'+ui.hpos:'pos:setter')]:[which==='defense'?ui.hdef:which];
   for(let i=0;i<list.length;i++){if(i)b.push(D.brk());const k=list[i];
-    if(k==='sr')await sr();else if(k==='calls')calls();else if(k==='signals')await signals();else await defense(k)}
+    if(k.startsWith('pos:'))posDoc(k.slice(4));else if(k==='sr')await sr();else if(k==='calls')calls();else if(k==='signals')await signals();else await defense(k)}
   return D.build(b);
 }
 function viewHandouts(){
-  const tabs=[['defense','Defense'],['sr','Serve receive'],['calls','Setter calls & plays'],['signals','Hand signals']];
+  const tabs=[['defense','Defense'],['sr','Serve receive'],['calls','Setter calls & plays'],['signals','Hand signals'],['pos','Position handouts']];
   let h=`<section class="card"><div class="row spread"><h2>Player handouts</h2><div class="row"><button class="pri" data-act="hWord" data-v="one">Download this handout for Word</button><button data-act="hWord" data-v="all">Download all handouts</button></div></div>
    <p class="small muted">Everything here is a starting point. Type player names, edit any text, and drag players or the white handle on a coverage area to change it. Changes save as you go.</p>
    <div class="chips">${tabs.map(t=>chip('hv',t[0],t[1],ui.hv===t[0])).join('')}</div></section>`;
@@ -1471,6 +1479,7 @@ function viewHandouts(){
       <div class="stack"><b>Players</b>${SRR.map(k=>`<div class="row"><span class="tag ${k==='S'?'hi':['OH1','OH2','L'].includes(k)?'g':''}">${k}</span><span class="small" style="width:80px">${SRN[k]}</span><input type="text" data-hsrname="${k}" value="${esc(nm[k]||'')}" placeholder="Player name" aria-label="${SRN[k]} name" style="flex:1;min-width:120px"></div>`).join('')}
        <label class="f">Serve receive rules (one per line)<textarea data-hlist="sr_rules" style="min-height:260px">${esc(HV('sr_rules').join('\n'))}</textarea></label>
        <p class="small muted">Written from common Gold Medal Squared serve-receive teaching. Edit to match exactly how you coach it.</p></div></div></section>`}
+  else if(ui.hv==='pos'){h+=viewPosHandout()}
   else if(ui.hv==='calls'){const C=HV('calls'),PL=HV('plays');
     h+=`<section class="card"><h3>Set calls</h3><label class="f">About these calls<textarea data-hcintro="1">${esc(HV('calls_intro'))}</textarea></label><div class="scroll"><table><tr><th>Call</th><th>Who</th><th>Where</th><th>Timing</th><th></th></tr>${C.map((c,i)=>`<tr>${['call','who','where','tempo'].map(k=>`<td${k==='tempo'?' style="width:34%"':k==='call'?' style="width:14%"':''}><textarea class="cell" rows="2" data-hrow="calls" data-i="${i}" data-k="${k}" aria-label="${k}">${esc(c[k])}</textarea></td>`).join('')}<td><button class="sm" data-act="hDel" data-v="calls:${i}">Delete</button></td></tr>`).join('')}</table></div><div class="row"><button data-act="hAdd" data-v="calls">Add a call</button></div></section>
      <section class="card"><h3>Plays</h3><div class="scroll"><table><tr><th>Play</th><th>What happens</th><th></th></tr>${PL.map((c,i)=>`<tr><td style="width:28%"><input type="text" data-hrow="plays" data-i="${i}" data-k="name" value="${esc(c.name)}" aria-label="Play name" style="width:100%"></td><td><textarea class="cell" rows="2" data-hrow="plays" data-i="${i}" data-k="desc" aria-label="What happens">${esc(c.desc)}</textarea></td><td><button class="sm" data-act="hDel" data-v="plays:${i}">Delete</button></td></tr>`).join('')}</table></div><div class="row"><button data-act="hAdd" data-v="plays">Add a play</button></div></section>`}
@@ -1801,12 +1810,12 @@ function debriefCard(c){
    <label class="f">Anything else from the match?<textarea id="deb_notes" data-keep></textarea></label>
    <div class="row"><button class="pri big" data-act="saveDeb" data-v="${c.prev.date}">Save and plan practice</button><button class="ghost" data-act="skipDeb" data-v="${c.prev.date}">Skip the debrief</button></div></section>`;
 }
-const PK_CHIPS=[['','All'],['fav','My favorites'],['aoc','Art of Coaching'],['reps','Pre-practice reps'],['warm','Warm-up'],['serve','Serving'],['pass','Passing'],['set','Setting'],['attack','Hitting'],['block','Blocking'],['dig','Defense'],['trans','Transition'],['oos','Out of system'],['cover','Coverage'],['sys','6 v 6'],['comm','Games']];
+const PK_CHIPS=[['','All'],['fav','My favorites'],['gms','GMS'],['aoc','Art of Coaching'],['reps','Pre-practice reps'],['warm','Warm-up'],['serve','Serving'],['pass','Passing'],['set','Setting'],['attack','Hitting'],['block','Blocking'],['dig','Defense'],['trans','Transition'],['oos','Out of system'],['cover','Coverage'],['sys','6 v 6'],['comm','Games']];
 const isFav=id=>{const f=fb(id);return !!(f.fav||f.rating==='great'||f.everyday)};
 function pickerList(plan){
   const q=(ui.dq||'').toLowerCase().trim(),f=ui.dskill||'',inP=new Set(plan.blocks.map(b=>b.id).concat((plan.pre||[]).map(p=>p.id)));
   let ds=allDrills().filter(d=>!d.x&&fb(d.id).rating!=='ban'&&(!d.tryout||plan.kind==='tryout'));
-  if(f==='reps')ds=ds.filter(d=>d.rp);else if(f==='fav')ds=ds.filter(d=>isFav(d.id));else if(f==='aoc')ds=ds.filter(d=>d.src==='aoc');else if(f)ds=ds.filter(d=>!d.rp&&d.c.includes(f));
+  if(f==='reps')ds=ds.filter(d=>d.rp);else if(f==='fav')ds=ds.filter(d=>isFav(d.id));else if(f==='aoc')ds=ds.filter(d=>d.src==='aoc');else if(f==='gms')ds=ds.filter(d=>d.src==='gms'||d.ref);else if(f)ds=ds.filter(d=>!d.rp&&d.c.includes(f));
   if(q)ds=ds.filter(d=>(d.n+' '+(d.by||'')+' '+d.c.map(c=>FOCUS[c]||'').join(' ')).toLowerCase().includes(q));
   ds.sort((a,b)=>(fb(b.id).fav?1:0)-(fb(a.id).fav?1:0)||a.n.localeCompare(b.n));
   return ds.map(d=>`<div class="pk ${inP.has(d.id)?'in':''}"><button class="pk-add" data-act="pAdd" data-v="${d.id}" title="Add to this practice"><span class="pk-n">${esc(d.n)}</span><span class="pk-m">${d.rp?(d.r||5)+' reps':d.m+'m'}</span></button><button class="pk-fav ${fb(d.id).fav?'on':''}" data-act="fav" data-v="${d.id}" aria-label="${fb(d.id).fav?'Remove from favorites':'Add to favorites'}: ${esc(d.n)}">${fb(d.id).fav?'★':'☆'}</button></div>`).join('')||'<p class="small muted">No drills match.</p>';
@@ -1914,6 +1923,7 @@ function calDayCard(d,m){
      <div class="q"><b>What we will cover ${x.auto?'<span class="tag n">Suggested</span>':'<span class="tag g">Edited by you</span>'}</b><div>${T.map((t,i)=>`<div class="topic">${topicTag(t)}<span class="x">${esc(t.t)}</span>${x.type==='tryout'?'':`<button class="sm" data-act="calTopicRm" data-v="${i}">Remove</button>`}</div>`).join('')||'<p class="muted small">Nothing yet. Add an item below.</p>'}</div></div>`;
     if(x.type!=='tryout')h+=`<div class="row"><select id="ct_f" data-keep aria-label="Skill area">${FKEYS.concat(['sys']).map(f=>`<option value="${f}">${FOCUS[f]}</option>`).join('')}</select><input type="text" id="ct_t" data-keep placeholder="Add an item, e.g. fix rotation 4 overlap" style="flex:1;min-width:180px" aria-label="Item to cover"><button data-act="calTopicAdd">Add</button></div>`;
     h+=`<label class="f">Notes for this day<textarea data-calday="notes" placeholder="Example: gym until 4:30, two players at a college visit">${esc(o.notes||'')}</textarea></label>`;
+    h+=calCues(T);
     const p=plan||buildPlan(d,defaultArgs(d,x.topics));
     h+=`<div class="q"><b>${plan?(plan.done?'Practice plan (done)':'Practice plan'):'What the practice would look like'}</b><ol class="stack small" style="margin:0;padding-left:20px">${p.blocks.map(b=>{const dr=byId(b.id);return dr?`<li>${esc(dr.n)} <span class="muted">· ${b.min} min</span></li>`:''}).join('')}</ol>${plan&&!x.auto?'<p class="small muted">The plan was built before your latest changes. Open it and choose Rebuild to use them.</p>':''}</div>
      <div class="row"><button class="pri" data-act="editPlan" data-v="${d}">${plan?'Change drills':'Plan this practice'}</button><button data-act="viewPlan" data-v="${d}">View my practice</button><button data-act="word" data-v="${d}">Download for Word</button>${!x.auto&&x.type!=='tryout'?'<button class="ghost" data-act="calReset">Reset to suggested</button>':''}</div>`;
@@ -1952,7 +1962,7 @@ V.schedule=function(){
 
 V.drills=function(){
   const lq=(ui.lq||'').toLowerCase().trim();
-  const ds=allDrills().filter(d=>!d.x&&(ui.filter==='all'||(ui.filter==='every'?fb(d.id).everyday:ui.filter==='ban'?fb(d.id).rating==='ban':ui.filter==='aoc'?d.src==='aoc':d.c.includes(ui.filter)))&&(!lq||(d.n+' '+(d.by||'')+' '+d.w).toLowerCase().includes(lq)));
+  const ds=allDrills().filter(d=>!d.x&&(ui.filter==='all'||(ui.filter==='every'?fb(d.id).everyday:ui.filter==='ban'?fb(d.id).rating==='ban':ui.filter==='aoc'?d.src==='aoc':ui.filter==='gms'?(d.src==='gms'||!!d.ref):d.c.includes(ui.filter)))&&(!lq||(d.n+' '+(d.by||'')+' '+d.w).toLowerCase().includes(lq)));
   const cnt=k=>allDrills().filter(d=>k==='every'?fb(d.id).everyday:fb(d.id).rating===k).length;
   let h=`<section class="card"><div class="row spread"><h2>Drill library</h2><button class="pri" data-act="toggleAdd">${ui.addDrill?'Close':'Add your own drill'}</button></div>
    <p class="muted">Mark the drills you run every day and tell me how each one goes. Great drills come up more often, weak ones less, and banned drills never get scheduled.</p>
@@ -1960,9 +1970,9 @@ V.drills=function(){
   if(ui.addDrill)h+=`<div class="grid2"><label class="f">Drill name<input type="text" id="nd_n" data-keep></label><label class="f">Main focus<select id="nd_c" data-keep>${['warm'].concat(FKEYS,['sys']).map(f=>`<option value="${f}">${FOCUS[f]}</option>`).join('')}</select></label><label class="f">Minutes<input type="number" id="nd_m" data-keep value="10" min="3" max="45"></label><label class="f">Link to video or write-up<input type="url" id="nd_l" data-keep placeholder="https://"></label></div>
     <label class="f">Purpose: why do we run it?<textarea id="nd_w" data-keep></textarea></label><label class="f">What do we hope to improve?<textarea id="nd_u" data-keep></textarea></label><label class="f">How to run it (one step per line)<textarea id="nd_h" data-keep></textarea></label>
     <div class="row"><label class="row small"><input type="checkbox" id="nd_e" data-keep> Run it every day</label><button class="pri" data-act="saveDrill">Save drill</button></div>`;
-  h+=`<input type="search" id="lsearch" placeholder="Search ${allDrills().filter(d=>!d.x).length} drills by name, coach or purpose…" value="${esc(ui.lq||'')}" aria-label="Search drills"><div class="chips">${[['all','All'],['every','Every day'],['aoc','Art of Coaching']].concat(['warm'].concat(FKEYS,['sys']).map(f=>[f,FOCUS[f]]),[['ban','Not running again']]).map(o=>chip('filter',o[0],o[1],ui.filter===o[0])).join('')}</div><div>`;
+  h+=`<input type="search" id="lsearch" placeholder="Search ${allDrills().filter(d=>!d.x).length} drills by name, coach or purpose…" value="${esc(ui.lq||'')}" aria-label="Search drills"><div class="chips">${[['all','All'],['every','Every day']].concat(PACK?[['gms','GMS']]:[],[['aoc','Art of Coaching']]).concat(['warm'].concat(FKEYS,['sys']).map(f=>[f,FOCUS[f]]),[['ban','Not running again']]).map(o=>chip('filter',o[0],o[1],ui.filter===o[0])).join('')}</div><div>`;
   ds.forEach(d=>{const f=fb(d.id);
-    h+=`<div class="drill ${f.rating==='ban'?'banned':''}"><div class="blk-head"><h3>${esc(d.n)}</h3>${d.c.slice(0,3).map(c=>`<span class="tag">${FOCUS[c]}</span>`).join('')}<span class="tag n">${d.m} min</span>${d.custom?'<span class="tag hi">Yours</span>':''}${d.src==='aoc'?'<span class="tag aoc">Art of Coaching</span>':''}${f.runs?`<span class="small muted">Run ${f.runs}×</span>`:''}</div>
+    h+=`<div class="drill ${f.rating==='ban'?'banned':''}"><div class="blk-head"><h3>${esc(d.n)}</h3>${d.c.slice(0,3).map(c=>`<span class="tag">${FOCUS[c]}</span>`).join('')}<span class="tag n">${d.m} min</span>${d.custom?'<span class="tag hi">Yours</span>':''}${d.src==='aoc'?'<span class="tag aoc">Art of Coaching</span>':''}${d.src==='gms'||d.ref?'<span class="tag gms">GMS</span>':''}${f.runs?`<span class="small muted">Run ${f.runs}×</span>`:''}</div>
      <p class="pi"><b>Purpose</b>${esc(d.w)}</p><p class="pi"><b>What we hope to improve</b>${esc(d.u)}</p>
      <details id="dd_${d.id}"><summary>How to run it</summary><ol>${(d.h||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${d.s?`<p><b>Score it:</b> ${esc(d.s)}</p>`:''}
        <label class="f small">Your own link for this drill (replaces the video search)<input type="url" data-fblink="${d.id}" value="${esc(f.link||d.link||'')}" placeholder="https://"></label></details>
@@ -2164,11 +2174,158 @@ const A={
   hCopyRot(){const r=hk('sr_rot');for(let k=1;k<=6;k++)if(k!==ui.hrot)r[k]=clone(r[ui.hrot]);persist('handouts');render();toast('Copied to all six rotations')},
   hAdd(v){const a=hk(v);a.push(v==='calls'?{call:'',who:'',where:'',tempo:''}:v==='plays'?{name:'',desc:''}:{sig:'fist',meaning:''});persist('handouts');render()},
   hDel(v){const p=v.split(':');hk(p[0]).splice(+p[1],1);persist('handouts');render()},
-  async hWord(v){toast('Building the Word file…');try{const blob=await handoutDocx(v==='all'?'all':ui.hv);await saveFile(blob,v==='all'?'Player handouts.docx':({defense:(DEFS.find(x=>x[0]===ui.hdef)||['',''])[1].replace(/[()]/g,'')+' defense',sr:'Serve receive',calls:'Setter calls and plays',signals:'Setter hand signals'}[ui.hv])+'.docx')}catch(e){toast('Could not build the Word file here.')}},
+  async hWord(v){toast('Building the Word file…');try{const blob=await handoutDocx(v==='all'?'all':ui.hv);await saveFile(blob,v==='all'?'Player handouts.docx':({defense:(DEFS.find(x=>x[0]===ui.hdef)||['',''])[1].replace(/[()]/g,'')+' defense',sr:'Serve receive',calls:'Setter calls and plays',signals:'Setter hand signals',pos:(POS.find(x=>x[0]===(ui.hpos||'setter'))||['',''])[1]+' handout'}[ui.hv])+'.docx')}catch(e){toast('Could not build the Word file here.')}},
   async word(v){const d=v||ui.date,plan=ensurePlan(d),blob=await planDocx(plan),fn='Practice plan '+d+'.docx';
     await saveFile(blob,fn);render()}
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const f=A[el.dataset.act];if(f)f(el.dataset.v,el)});
+/* ---------- Coaching toolbox (private pack: drills, principles, cues, positions, systems, season guide) ---------- */
+const PACK_LS='vb-toolbox-pack.v1';
+let PACK=null;
+function loadPack(){let p=window.GMS_PACK||null;if(!p){try{p=JSON.parse(localStorage.getItem(PACK_LS)||'null')}catch(e){p=null}}PACK=p&&p.v?p:null;
+  if(!PACK)return;(PACK.drills||[]).forEach(d=>{const same=LIB.find(x=>x.id===d.id||x.n.toLowerCase()===d.n.toLowerCase());
+    const al=d.same&&LIB.find(x=>x.id===d.same);const tgt=al||same;
+    if(tgt){if((d.tips||[]).length&&!tgt.tips)tgt.tips=d.tips;if(!tgt.ref)tgt.ref=d.ref;return}LIB.push(Object.assign({src:'gms'},d))})}
+const POS=[['setter','Setter'],['outside','Outside hitter'],['middle','Middle blocker'],['opposite','Opposite'],['libero','Libero'],['ds','Defensive specialist']];
+const POS_SK={setter:['set','serve','dig','block'],outside:['pass','attack','serve','dig','block'],middle:['block','attack','serve','trans'],opposite:['attack','block','set','serve','dig'],libero:['pass','dig','set','freeball'],ds:['pass','dig','serve','freeball']};
+const SKN={serve:'Serving',pass:'Passing',set:'Setting',attack:'Attacking',block:'Blocking',dig:'Defense',freeball:'Free ball & transition',oos:'Out of system',trans:'Transition'};
+const F2SK={pass:'pass',serve:'serve',set:'set',attack:'attack',block:'block',dig:'dig',trans:'freeball',oos:'oos',cover:'dig'};
+const AREAN=['general','serve receive','offense','defense','blocking','transition','coverage','serving','communication'];
+const uniq=a=>{const s=new Set();return a.filter(x=>{const k=String(x).toLowerCase().trim();if(!k||s.has(k))return false;s.add(k);return true})};
+function skillData(k){const E=(PACK&&PACK.skills||[]).filter(s=>s.skill===k||(k==='freeball'&&s.skill==='trans'));
+  const cues=uniq([].concat(...E.map(s=>s.cues||[])));const seen=new Set(),errors=[];
+  E.forEach(s=>(s.errors||[]).forEach(e=>{const key=(e.error||'').toLowerCase();if(!key||seen.has(key))return;seen.add(key);errors.push(Object.assign({k:k+'_'+errors.length},e))}));
+  return {cues,errors,refs:uniq(E.map(s=>s.doc+' p.'+s.pg))}}
+const skillList=()=>Object.keys(SKN).filter(k=>skillData(k).cues.length||skillData(k).errors.length);
+function posDefault(p){const out={};AREAN.forEach(a=>out[a]=[]);
+  (PACK&&PACK.positions||[]).filter(x=>x.pos===p||(p==='ds'&&x.pos==='libero'&&false)).forEach(x=>(x.items||[]).forEach(it=>{const a=AREAN.includes(it.area)?it.area:'general';out[a]=out[a].concat(it.points||[])}));
+  for(const a in out)out[a]=uniq(out[a]);return out}
+const posKey=p=>'pos_'+p;
+const posGet=p=>{const v=S.handouts[posKey(p)];return v||{areas:posDefault(p),note:''}};
+const posSet=p=>{if(!S.handouts[posKey(p)])S.handouts[posKey(p)]=clone(posGet(p));return S.handouts[posKey(p)]};
+const teamWide=()=>{const o=[];(PACK&&PACK.positions||[]).filter(x=>x.pos==='all').forEach(x=>(x.items||[]).forEach(it=>o.push(...(it.points||[]))));return uniq(o)};
+
+/* position handout (screen + print) */
+function posHandoutHTML(p,opts){opts=opts||{};const H=posGet(p),name=(POS.find(x=>x[0]===p)||['',''])[1];
+  const areas=AREAN.filter(a=>(H.areas[a]||[]).length);
+  const sk=(POS_SK[p]||[]).filter(k=>skillData(k).cues.length).slice(0,4);
+  return `<div class="ph"><h2 class="ph-t">${esc(name)}</h2>${S.program.team?`<div class="ph-sub">${esc(S.program.team)} · Player handout</div>`:''}
+   ${areas.map(a=>`<h4>${esc(a[0].toUpperCase()+a.slice(1))}</h4><ul>${H.areas[a].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}
+   ${sk.length?`<h4>Your key cues</h4><div class="ph-cues">${sk.map(k=>`<div><b>${esc(SKN[k])}</b><ul>${skillData(k).cues.slice(0,5).map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>`).join('')}</div>`:''}
+   ${H.note?`<h4>From your coach</h4><p>${esc(H.note)}</p>`:''}</div>`}
+function viewPosHandout(){const p=ui.hpos||'setter',H=posGet(p);
+  if(!PACK)return `<section class="card"><p>Position handouts are built from your toolbox file.</p>${packImportHTML()}</section>`;
+  return `<section class="card"><div class="chips">${POS.map(x=>chip('hpos',x[0],x[1],p===x[0])).join('')}</div>
+   <p class="small muted">Built from your GMS clinic material. Edit any line (one point per line); your changes are saved. Print or download for Word to hand it out.</p>
+   <div class="row"><button class="sm" data-act="posPrint">Print this handout</button><button class="sm ghost" data-act="posReset">Reset to the GMS version</button></div></section>
+   <div class="hgrid"><section class="card">${AREAN.map(a=>`<label class="f small"><b>${esc(a[0].toUpperCase()+a.slice(1))}</b><textarea data-posarea="${a}" rows="${Math.max(2,(H.areas[a]||[]).length+1)}">${esc((H.areas[a]||[]).join('\n'))}</textarea></label>`).join('')}
+     <label class="f small"><b>Note from you</b><textarea data-posnote="1">${esc(H.note||'')}</textarea></label></section>
+    <section class="card ph-wrap"><b class="small muted">Preview</b>${posHandoutHTML(p)}</section></div>`}
+
+/* athletes */
+const ath=id=>{S.athletes=S.athletes||{};if(!S.athletes[id])S.athletes[id]={pos:'',skills:[],picks:[],note:'',goal:''};return S.athletes[id]};
+function athleteCardHTML(pl){const a=ath(pl.id),posn=(POS.find(x=>x[0]===a.pos)||['',''])[1];
+  const picks=a.picks.map(k=>{const sk=k.split('_')[0];return Object.assign({sk},skillData(sk).errors.find(e=>e.k===k)||{})}).filter(e=>e.error);
+  const cueSk=a.skills.length?a.skills:(POS_SK[a.pos]||[]).slice(0,2);
+  return `<div class="ph"><h2 class="ph-t">${esc(pl.name)}${pl.num?' #'+esc(pl.num):''}</h2><div class="ph-sub">${esc([S.program.team,posn].filter(Boolean).join(' · '))}</div>
+   ${a.goal?`<h4>Your goal</h4><p>${esc(a.goal)}</p>`:''}
+   ${picks.length?`<h4>What we are working on</h4>${picks.map(e=>`<div class="ac-fix"><b>${esc(SKN[e.sk]||e.sk)}: ${esc(e.error)}</b><p>${esc(e.fix||'')}${e.cue?` <span class="ac-cue">Cue: “${esc(e.cue)}”</span>`:''}</p></div>`).join('')}`:''}
+   ${cueSk.length?`<h4>Your cues</h4><div class="ph-cues">${cueSk.map(k=>`<div><b>${esc(SKN[k])}</b><ul>${skillData(k).cues.slice(0,4).map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>`).join('')}</div>`:''}
+   ${a.pos&&PACK?`<h4>Your job as ${esc(posn.toLowerCase())}</h4><ul>${AREAN.flatMap(x=>(posGet(a.pos).areas[x]||[]).slice(0,2)).slice(0,6).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+   ${a.note?`<h4>From your coach</h4><p>${esc(a.note)}</p>`:''}</div>`}
+function viewAthletes(){const R=S.lineup.roster;
+  if(!R.length)return `<section class="card"><h3>Athletes</h3><p>Add your roster on the Lineup tab first. Then pick an athlete here to give them a position, choose what they are working on, and print their tip card.</p></section>`;
+  const cur=R.find(p=>p.id===ui.athSel)||R[0];ui.athSel=cur.id;const a=ath(cur.id),sks=skillList();
+  let h=`<section class="card"><div class="row spread"><h3>Tips for individual athletes</h3><button class="sm" data-act="athPrintAll">Print cards for everyone</button></div>
+   <div class="chips">${R.map(p=>{const x=S.athletes&&S.athletes[p.id];return chip('athSel',p.id,p.name+(x&&x.picks.length?' ('+x.picks.length+')':''),p.id===cur.id)}).join('')}</div></section>
+   <div class="hgrid"><section class="card"><h3>${esc(cur.name)}</h3>
+    <div class="q"><b>Position</b><div class="chips">${POS.map(x=>chip('athPos',x[0],x[1],a.pos===x[0])).join('')}</div></div>
+    <label class="f small">Goal for this season<input type="text" data-athf="goal" value="${esc(a.goal)}" placeholder="Example: pass a 2.2 average in serve receive"></label>
+    <div class="q"><b>Skills to focus on</b><div class="chips">${sks.map(k=>chip('athSk',k,SKN[k],a.skills.includes(k))).join('')}</div></div>`;
+  (a.skills.length?a.skills:[]).forEach(k=>{const E=skillData(k).errors;if(!E.length)return;
+    h+=`<div class="q"><b>${esc(SKN[k])}: what do you see?</b><p class="small muted">Tick what this athlete does. The fix and cue go on their card.</p>${E.map(e=>`<label class="ath-err"><input type="checkbox" data-athpick="${e.k}" ${a.picks.includes(e.k)?'checked':''}><span><b>${esc(e.error)}</b><br><span class="small">${esc(e.fix||'')}${e.cue?` · Cue: “${esc(e.cue)}”`:''}</span></span></label>`).join('')}</div>`});
+  h+=`<label class="f small">Note from you<textarea data-athf="note">${esc(a.note)}</textarea></label></section>
+    <section class="card ph-wrap"><div class="row spread"><b class="small muted">Their card</b><button class="sm" data-act="athPrint">Print this card</button></div>${athleteCardHTML(cur)}</section></div>`;
+  return h}
+
+/* toolbox views */
+function packImportHTML(){return `<div class="stack"><p class="small muted">Load your toolbox file (saved from your private Claude version) to use your GMS material on this device. It is stored only in this browser.</p>
+  <label class="btnlike"><input type="file" id="packfile" accept=".json,application/json" hidden>Load toolbox file</label></div>`}
+const TBV=[['phil','Philosophy & practice'],['skills','Skills & cues'],['systems','Systems'],['season','Season guide'],['athletes','Athletes'],['plans','GMS practice plans']];
+const PTOP=['philosophy','practice','motor learning','feedback','culture','competition','stats','serving','passing','setting','attacking','blocking','defense','transition','out of system','systems'];
+V.toolbox=function(){const t=ui.tbv||'phil';
+  let h=`<section class="card"><div class="row spread"><h2>Coaching toolbox</h2>${PACK?`<button class="sm ghost" data-act="packSave">Save my toolbox file</button>`:''}</div>
+   <p class="muted">Your Gold Medal Squared clinic material, organized: philosophy, skill cues and fixes, systems, a season guide, practice plans and tips for each athlete. Drills are in the Drills tab under "GMS", and position handouts are on the Handouts tab.</p>
+   <div class="chips">${TBV.map(x=>chip('tbv',x[0],x[1],t===x[0])).join('')}</div></section>`;
+  if(t==='athletes')return h+viewAthletes();
+  if(!PACK)return h+`<section class="card">${packImportHTML()}</section>`;
+  const q=(ui.tbq||'').toLowerCase().trim(),hit=s=>!q||s.toLowerCase().includes(q);
+  if(t==='phil'){const P=PACK.principles||[];const tops=PTOP.filter(x=>P.some(p=>p.topic===x)).concat([...new Set(P.map(p=>p.topic))].filter(x=>!PTOP.includes(x)));
+    h+=`<section class="card"><input type="search" id="tbq" placeholder="Search the philosophy and practice notes…" value="${esc(ui.tbq||'')}" aria-label="Search"></section>`;
+    tops.forEach(tp=>{const L=P.filter(p=>p.topic===tp&&hit(p.title+' '+(p.points||[]).join(' ')));if(!L.length)return;
+      h+=`<section class="card"><h3>${esc(tp[0].toUpperCase()+tp.slice(1))}</h3>${L.map(p=>`<details class="tb"><summary><b>${esc(p.title)}</b></summary><ul>${(p.points||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="small muted">${esc(p.doc||'')} p.${esc(p.pg||'')}</p></details>`).join('')}</section>`})}
+  else if(t==='skills'){const L=skillList(),k=L.includes(ui.tbsk)?ui.tbsk:L[0];if(!k)return h+'<section class="card"><p>No skill cues in your toolbox file.</p></section>';const D=skillData(k);
+    h+=`<section class="card"><div class="chips">${L.map(x=>chip('tbsk',x,SKN[x],x===k)).join('')}</div></section>
+     <div class="hgrid"><section class="card"><h3>${esc(SKN[k])} cues</h3><ul>${D.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><p class="small muted">${esc(D.refs.join(' · '))}</p></section>
+     <section class="card"><h3>What you see → what to say</h3>${D.errors.length?`<div class="scroll"><table><tr><th>What you see</th><th>The fix</th><th>Cue</th></tr>${D.errors.map(e=>`<tr><td>${esc(e.error)}</td><td>${esc(e.fix||'')}</td><td><b>${esc(e.cue||'')}</b></td></tr>`).join('')}</table></div><p class="small muted">Give any of these to a player on the Athletes tab.</p>`:'<p class="small muted">No common errors listed for this skill.</p>'}</section></div>`}
+  else if(t==='systems'){const L=PACK.systems||[];const types=[...new Set(L.map(s=>s.type))];
+    types.forEach(ty=>{h+=`<section class="card"><h3>${esc(ty[0].toUpperCase()+ty.slice(1))}</h3>${L.filter(s=>s.type===ty).map(s=>`<details class="tb"><summary><b>${esc(s.name)}</b></summary><ul>${(s.points||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${(s.rotations||[]).length?`<div class="scroll"><table>${s.rotations.map(r=>`<tr><td><b>${esc(r.rot)}</b></td><td>${esc(r.note)}</td></tr>`).join('')}</table></div>`:''}<p class="small muted">${esc(s.doc||'')} p.${esc(s.pg||'')}</p></details>`).join('')}</section>`});
+    const tw=teamWide();if(tw.length)h+=`<section class="card"><h3>Everyone, every position</h3><ul>${tw.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`}
+  else if(t==='season'){const G=PACK.guide||[];
+    h+=`<section class="card"><h3>When to cover what</h3><p class="muted">The calendar adds one season-guide item to practices that have room, based on how many weeks into the season the day is. Tap a practice on the Calendar to see it.</p></section>`;
+    G.forEach(g=>{h+=`<section class="card"><div class="row spread"><h3>${esc(g.phase)}</h3><span class="tag n">${esc(g.label||'')}</span></div>${g.why?`<p class="small muted">${esc(g.why)}</p>`:''}<ul>${g.items.map(i=>`<li><span class="tag ft-${esc(i.f)}">${esc(FOCUS[i.f]||i.f)}</span> ${esc(i.t)}</li>`).join('')}</ul></section>`});
+    const T=PACK.timing||[];if(T.length)h+=`<section class="card"><h3>Timing notes from your material</h3><div class="scroll"><table><tr><th>When</th><th>What</th></tr>${T.map(x=>`<tr><td>${esc(x.when)}</td><td>${esc(x.what)}</td></tr>`).join('')}</table></div></section>`}
+  else if(t==='plans'){const L=PACK.plans||[];if(!L.length)return h+'<section class="card"><p>No practice plans in your toolbox file.</p></section>';
+    L.forEach((pl,i)=>{const tot=pl.blocks.reduce((s,b)=>s+(+b.min||0),0);h+=`<section class="card"><div class="row spread"><div><h3>${esc(pl.title)}</h3><span class="small muted">${esc(pl.level||'')} · ${tot} min · ${esc(pl.doc||'')} p.${esc(pl.pg||'')}</span></div><button class="sm" data-act="usePlan" data-v="${i}">Use for ${esc(fmtS(ui.date))}</button></div>
+      <ol>${pl.blocks.map(b=>`<li><b>${esc(b.drill)}</b> · ${esc(b.min)} min${b.note?` <span class="small muted">${esc(b.note)}</span>`:''}${planMatch(b.drill)?'':' <span class="tag w">not in drill bank</span>'}</li>`).join('')}</ol></section>`})}
+  return h};
+function planMatch(n){const s=String(n||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(!s)return null;return allDrills().find(d=>{const t=d.n.toLowerCase().replace(/[^a-z0-9]/g,'');return t===s||(s.length>4&&(t.startsWith(s)||s.startsWith(t)))})||null}
+
+/* season guide → calendar */
+function guideFor(d){if(!PACK||!(PACK.guide||[]).length)return null;const st=S.calendar.tryoutStart;if(!st)return null;
+  const wk=Math.max(0,Math.floor((Date.parse(d)-Date.parse(st))/864e5/7));return PACK.guide.find(g=>wk>=g.from&&wk<=(g.to==null?99:g.to))||null}
+const guideCtr={};
+function guideTopic(d){const g=guideFor(d);if(!g||!g.items.length)return null;const k=g.phase;guideCtr[k]=(guideCtr[k]||0);const it=g.items[guideCtr[k]++%g.items.length];return {k:'guide',f:it.f,t:it.t}}
+
+/* cues for a plan sheet */
+function sheetCues(plan){if(!PACK)return'';const fs=uniq((plan.top||[]).concat((plan.topics||[]).map(t=>t.f),plan.blocks.map(b=>b.focus)).map(f=>F2SK[f]).filter(Boolean)).slice(0,2);
+  const L=fs.map(k=>[k,skillData(k).cues.slice(0,3)]).filter(x=>x[1].length);
+  return L.length?`<h4>Coaching cues</h4>${L.map(x=>`<p><b>${esc(SKN[x[0]])}</b></p><ul class="sh-ath">${x[1].map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`).join('')}`:''}
+function calCues(T){if(!PACK)return'';const ks=uniq((T||[]).map(t=>F2SK[t.f]).filter(Boolean)).slice(0,3).filter(k=>skillData(k).cues.length);
+  return ks.length?`<div class="q"><b>Coaching cues for these topics</b>${ks.map(k=>`<div class="small"><b>${esc(SKN[k])}:</b> ${skillData(k).cues.slice(0,3).map(esc).join(' · ')}</div>`).join('')}<button class="sm ghost" data-act="tbGo" data-v="skills">Open the toolbox</button></div>`:''}
+
+/* printing helpers */
+function printDoc(title,body){return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><style>body{margin:0;background:#fff;font:400 14px/1.45 Arial,sans-serif;color:#1d2433}${PH_CSS}.ph{padding:28px;max-width:760px;margin:0 auto}.pb{break-after:page}@page{size:letter;margin:.5in}@media print{.ph{padding:0}}</style></head><body>${body}</body></html>`}
+async function printOrSave(title,body){const html=printDoc(title,body);const w=(()=>{try{return window.open('','_blank')}catch(e){return null}})();
+  if(w&&w.document){w.document.write(html);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},300);return}
+  await saveFile(new Blob([html],{type:'text/html'}),title+'.html','Saved. Open it in your browser and print.')}
+const PH_CSS=`.ph h2.ph-t{font:700 26px/1.1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;text-transform:uppercase;margin:0;color:#12203a}.ph-sub{color:#b07800;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin:4px 0 10px}.ph h4{font:700 15px/1.2 "Barlow Condensed","Arial Narrow",Arial,sans-serif;text-transform:uppercase;border-bottom:2px solid #12203a;margin:14px 0 6px;padding-bottom:2px;color:#12203a}.ph ul{margin:0 0 6px;padding-left:20px}.ph li{margin:2px 0}.ph-cues{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 16px}.ac-fix{margin:6px 0}.ac-fix p{margin:2px 0 0}.ac-cue{display:inline-block;background:#fbecd6;padding:0 6px;border-radius:4px;font-weight:700}`;
+document.head.insertAdjacentHTML('beforeend','<style>'+PH_CSS+'.ph-wrap .ph{background:#fbf8f1;color:#1d2433;border-radius:6px;padding:18px;color-scheme:light}details.tb{border-top:1px solid var(--line);padding:6px 0}details.tb ul{margin:6px 0}.ath-err{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}.ath-err input{margin-top:4px}.btnlike{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600;background:var(--surface)}</style>');
+
+Object.assign(A,{
+  tbv(v){ui.tbv=v;render()},tbsk(v){ui.tbsk=v;render()},tbGo(v){ui.tbv=v;go('toolbox')},
+  hpos(v){ui.hpos=v;render()},
+  posReset(){delete S.handouts[posKey(ui.hpos||'setter')];persist('handouts');render()},
+  async posPrint(){const p=ui.hpos||'setter';await printOrSave((POS.find(x=>x[0]===p)||['',''])[1]+' handout',posHandoutHTML(p))},
+  athSel(v){ui.athSel=v;render()},
+  athPos(v){const a=ath(ui.athSel);a.pos=a.pos===v?'':v;if(a.pos&&!a.skills.length)a.skills=(POS_SK[a.pos]||[]).filter(k=>skillData(k).errors.length).slice(0,2);persist('athletes');render()},
+  athSk(v){const a=ath(ui.athSel);tog(a.skills,v);if(!a.skills.includes(v))a.picks=a.picks.filter(k=>k.split('_')[0]!==v);persist('athletes');render()},
+  async athPrint(){const p=S.lineup.roster.find(x=>x.id===ui.athSel);if(p)await printOrSave(p.name+' tip card',athleteCardHTML(p))},
+  async athPrintAll(){const R=S.lineup.roster;await printOrSave('Athlete tip cards',R.map((p,i)=>`<div class="${i<R.length-1?'pb':''}">${athleteCardHTML(p)}</div>`).join(''))},
+  async packSave(){if(!PACK)return;await saveFile(new Blob([JSON.stringify(PACK)],{type:'application/json'}),'My coaching toolbox.json','Saved. Load this file on the Toolbox tab of your other copy.')},
+  usePlan(v){const pl=(PACK.plans||[])[+v];if(!pl)return;const p=ensurePlan(ui.date);
+    p.blocks=pl.blocks.map(b=>{const d=planMatch(b.drill);return d?{id:d.id,min:+b.min||d.m,focus:d.c[0],why:['From the GMS plan "'+pl.title+'"'],note:b.note||''}:{id:'talk',min:+b.min||5,focus:'comm',label:b.drill,why:[],note:b.note||''}});
+    savePlan();toast('Loaded "'+pl.title+'" into '+fmtS(ui.date)+'.');go('today')}
+});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='packfile'&&t.files&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(r.result);if(!p||!p.v)throw 0;localStorage.setItem(PACK_LS,JSON.stringify(p));toast('Toolbox loaded. Reloading…');setTimeout(()=>location.reload(),600)}catch(err){toast('That is not a toolbox file.')}};r.readAsText(t.files[0]);return}
+  if(t.dataset.posarea){const H=posSet(ui.hpos||'setter');H.areas[t.dataset.posarea]=t.value.split('\n').map(x=>x.trim()).filter(Boolean);persist('handouts');softRender();return}
+  if(t.dataset.posnote){posSet(ui.hpos||'setter').note=t.value;persist('handouts');softRender();return}
+  if(t.dataset.athf){ath(ui.athSel)[t.dataset.athf]=t.value;persist('athletes');softRender();return}
+  if(t.dataset.athpick){const a=ath(ui.athSel);const k=t.dataset.athpick;if(t.checked){if(!a.picks.includes(k))a.picks.push(k)}else a.picks=a.picks.filter(x=>x!==k);persist('athletes');render();return}
+});
+let tbqT=null;document.addEventListener('input',e=>{if(e.target.id!=='tbq')return;ui.tbq=e.target.value;clearTimeout(tbqT);tbqT=setTimeout(()=>{render();const el=document.getElementById('tbq');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}},250)});
+
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.bmin!=null){const p=curPlan(),b=p&&p.blocks[+t.dataset.bmin];if(b){b.min=clamp(+t.value||1,1,120);savePlan()}return}
   if(t.dataset.preps!=null){const p=curPlan(),r=p&&p.pre&&p.pre[+t.dataset.preps];if(r){r.r=clamp(+t.value||1,1,100);savePlan()}return}
@@ -2202,7 +2359,7 @@ document.addEventListener('keydown',e=>{if(e.key!==' '&&e.code!=='Space')return;
 document.addEventListener('focusout',()=>{if(needRender)setTimeout(()=>{if(needRender)softRender()},50)});
 window.addEventListener('hashchange',route);
 
-loadLocal();route();renderSync();connect();
+loadPack();loadLocal();route();renderSync();connect();
 })();
 </script>
 <script>
