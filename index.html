@@ -222,7 +222,7 @@ button.dash{border:2px dashed var(--line);background:transparent;color:var(--acc
 <header class="top"><div class="wrap">
   <div class="top-row"><h1>Practice Planner</h1><span class="team" id="teamname"></span><span class="sync" id="sync">Connecting…</span></div>
   <nav class="tabs" id="tabs">
-    <a href="#calendar">Calendar</a><a href="#today">Day plan</a><a href="#schedule">Schedule</a><a href="#drills">Drills</a><a href="#systems">Systems</a><a href="#lineup">Lineup</a><a href="#handouts">Handouts</a><a href="#toolbox">Toolbox</a><a href="#video">Video</a><a href="#program">Program</a><a href="#season">Season</a>
+    <a href="#calendar">Calendar</a><a href="#today">Day plan</a><a href="#schedule">Schedule</a><a href="#drills">Drills</a><a href="#systems">Systems</a><a href="#lineup">Lineup</a><a href="#handouts">Handouts</a><a href="#scout">Scouting</a><a href="#toolbox">Toolbox</a><a href="#video">Video</a><a href="#export">Word export</a><a href="#program">Program</a><a href="#season">Season</a>
   </nav>
 </div></header>
 <div class="wrap"><main id="view"></main></div>
@@ -800,14 +800,14 @@ const DEF={
  athletes:{},
  lineup:{roster:[],slots:{},useL:true,pos:{}}
 };
-const S={program:clone(DEF.program),schedule:clone(DEF.schedule),drills:clone(DEF.drills),installs:clone(DEF.installs),calendar:clone(DEF.calendar),handouts:{},athletes:{},lineup:clone(DEF.lineup),plans:{},debriefs:{},videos:{}};
+const S={program:clone(DEF.program),schedule:clone(DEF.schedule),drills:clone(DEF.drills),installs:clone(DEF.installs),calendar:clone(DEF.calendar),handouts:{},athletes:{},lineup:clone(DEF.lineup),plans:{},debriefs:{},videos:{},scout:{}};
 const ui={tab:'calendar',dq:'',dskill:'',bopen:null,lrot:1,lmode:'sr',lsel:null,hv:'defense',hdef:'perimeter',hsit:'oh',hrot:1,calSel:null,calMonth:null,date:TODAY,keep:{},ci:{energy:'normal',extra:[],opp:[],pq:''},deb:{result:'',rate:{},lost:[],stuck:[]},imp:null,impYear:new Date().getFullYear(),filter:'all',force:{},rebuild:false,addDrill:false,addEvent:false};
 const LS='vb-practice-planner.v1';
 const DOCS={program:'season/program',schedule:'season/schedule',drills:'season/drills',installs:'season/installs',calendar:'season/calendar',handouts:'season/handouts',athletes:'season/athletes',lineup:'season/lineup'};
 let db=null,mode='connecting',readOnly=false,needRender=false;
 const pend={},chain={},pushed={};
 const merge=(def,data)=>{const o=Object.assign(clone(def),clone(data||{}));for(const k in def){if(def[k]&&typeof def[k]==='object'&&!Array.isArray(def[k]))o[k]=Object.assign(clone(def[k]),o[k]||{})}return o};
-function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){for(const k in DEF)if(j[k])S[k]=merge(DEF[k],j[k]);S.plans=j.plans||{};S.debriefs=j.debriefs||{};S.videos=j.videos||{}}}catch(e){}}
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){for(const k in DEF)if(j[k])S[k]=merge(DEF[k],j[k]);S.plans=j.plans||{};S.debriefs=j.debriefs||{};S.videos=j.videos||{};S.scout=j.scout||{}}}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 function persist(key){
   saveLocal(); if(!db||readOnly)return;
@@ -839,7 +839,7 @@ async function connect(){
       else if(live&&!pushed[k]&&JSON.stringify(S[k])!==JSON.stringify(DEF[k])){pushed[k]=1;persist(k)}
     },fail);
   });
-  ['plans','debriefs','videos'].forEach(col=>{
+  ['plans','debriefs','videos','scout'].forEach(col=>{
     db.collection(col).onSnapshot(q=>{
       if(q.metadata.fromCache)return;ok();
       if(Object.keys(pend).some(k=>pend[k]&&k.indexOf(col+'/')===0))return;
@@ -1259,8 +1259,8 @@ function sheetDoc(plan){return `<!doctype html><html lang="en"><head><meta chars
 document.head.insertAdjacentHTML('beforeend','<style>'+SHEET_CSS+'</style>');
 
 /* ---------- Word export in the plan-sheet format ---------- */
-async function planDocx(plan){
-  const D=newDoc(),R=D.R,P=D.P,b=[],pre=(plan.pre||[]).filter(p=>byId(p.id)),preMin=pre.length?(+plan.preMin||0):0,tot=plan.blocks.reduce((s,x)=>s+x.min,0)+preMin;
+async function planDocx(plan,X){
+  const D=X?X.D:newDoc(),R=D.R,P=D.P,b=X?X.b:[],pre=(plan.pre||[]).filter(p=>byId(p.id)),preMin=pre.length?(+plan.preMin||0):0,tot=plan.blocks.reduce((s,x)=>s+x.min,0)+preMin;
   const Q=QUOTES[qIndex(plan)],tag=sheetTag(plan),names=(plan.present||[]).map(id=>pById(id)).filter(Boolean).map(p=>p.name);
   if(S.program.team)b.push(P(R(S.program.team.toUpperCase(),{b:1,sz:24,c:'12203A'}),{after:0}));
   b.push(P(R('PRACTICE PLAN',{b:1,sz:40,c:'12203A'}),{center:1,after:20}));
@@ -1283,7 +1283,7 @@ async function planDocx(plan){
   b.push(D.table([2700,7500],[[side,main||P(R('No drills yet.'))]],{plain:1}));
   b.push(P(R('After practice',{b:1,sz:24}),{before:320,keep:1}));
   ['Went well','Still needs work','Drills that worked or did not work','Notes for next practice'].forEach(t=>{b.push(P(R(t+':',{b:1}),{before:140,keep:1}));b.push(P(R('_'.repeat(80),{c:'BBC4D3'}),{after:0,keep:1}))});
-  return D.build(b);
+  return X?null:D.build(b);
 }
 
 async function saveFile(blob,fn,msg){
@@ -1423,8 +1423,8 @@ function handSVG(sig,o){
   return `<svg viewBox="-2 0 42 52"${attrs}><g fill="#f4c9a0" stroke="#8a5a3c" stroke-width="1.2"${rot?` transform="rotate(${rot} 19 26)"`:''}>${s}</g></svg>`;
 }
 function svgPng(svg,w,h){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);c.toBlob(b=>b?b.arrayBuffer().then(a=>res(new Uint8Array(a)),rej):rej(new Error('png')),'image/png')};img.onerror=()=>rej(new Error('svg'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
-async function handoutDocx(which){
-  const D=newDoc(),R=D.R,P=D.P,b=[],team=S.program.team?S.program.team+'  ·  ':'';
+async function handoutDocx(which,X){
+  const D=X?X.D:newDoc(),R=D.R,P=D.P,b=X?X.b:[],team=S.program.team?S.program.team+'  ·  ':'';
   const title=(t,sub)=>{b.push(P(R(t,{b:1,sz:40,c:'12203A'}),{after:0}));b.push(P(R(team+(sub||'Player handout'),{c:'56637B'}),{after:160}))};
   const court=async(dg,pos,names,hit)=>{const w=1200,svg=courtSVG(dg,pos,names,{exp:1,w,hit});return svgPng(svg,w,Math.round(w*11.2/10.2))};
   const parts=[];
@@ -1457,7 +1457,7 @@ async function handoutDocx(which){
   const list=which==='all'?['perimeter','middle','rotational','sr','calls','signals'].concat(PACK?POS.map(x=>'pos:'+x[0]):[]):which==='pos'?[(ui.hpos?'pos:'+ui.hpos:'pos:setter')]:[which==='defense'?ui.hdef:which];
   for(let i=0;i<list.length;i++){if(i)b.push(D.brk());const k=list[i];
     if(k.startsWith('pos:'))posDoc(k.slice(4));else if(k==='sr')await sr();else if(k==='calls')calls();else if(k==='signals')await signals();else await defense(k)}
-  return D.build(b);
+  return X?null:D.build(b);
 }
 function viewHandouts(){
   const tabs=[['defense','Defense'],['sr','Serve receive'],['calls','Setter calls & plays'],['signals','Hand signals'],['pos','Position handouts']];
@@ -1916,7 +1916,7 @@ V.calendar=function(){
 function calDayCard(d,m){
   const x=m[d]||{date:d,type:'none'},C=S.calendar,o=C.days[d]||{},plan=S.plans[d],isP=x.type==='practice'||x.type==='tryout';
   let h=`<section class="card" id="calday"><div class="row spread"><div class="stack"><div class="eyebrow">${esc(calLabel(x).l||(x.type==='none'?'No practice':''))}</div><h3>${esc(fmt(d))}</h3></div><button class="ghost" data-act="calSel" data-v="">Close</button></div>`;
-  if(x.type==='game')h+=`<div class="row"><b>${esc(evName(x.game))}</b>${x.game.time?`<span class="muted">${esc(x.game.time)}</span>`:''}<button class="sm" data-act="calRmGame" data-v="${x.game.id}">Remove game</button></div><p class="small muted">No practice on game days. The next practice opens with a short debrief of this match, and your answers decide what it works on.</p>`;
+  if(x.type==='game')h+=`<div class="row"><b>${esc(evName(x.game))}</b>${x.game.time?`<span class="muted">${esc(x.game.time)}</span>`:''}${x.game.opp?`<button class="sm" data-act="scoutFor" data-v="${esc(x.game.opp)}">Scouting report</button>`:''}<button class="sm" data-act="calRmGame" data-v="${x.game.id}">Remove game</button></div><p class="small muted">No practice on game days. The next practice opens with a short debrief of this match, and your answers decide what it works on.</p>`;
   else h+=`<div class="q"><b>Practice this day?</b><div class="chips">${x.type==='tryout'?chip('calType','','Tryouts',true):chip('calType','practice','Practice',x.type==='practice')}${chip('calType','none','No practice',!isP)}${o.type?chip('calType','','Back to the default',false):''}</div></div>`;
   if(isP){const T=x.topics||[];
     h+=`<div class="grid2"><label class="f">Start time<input type="time" data-calday="time" value="${esc(o.time||C.start||'')}"></label></div>
@@ -2436,6 +2436,132 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.vnote){const r=S.videos[t.dataset.vnote];if(r){r.note=t.value;persist('videos/'+r.id)}return}});
 document.addEventListener('input',e=>{if(e.target.id==='vq')ui.vQ=e.target.value});
 
+/* ---------- Scouting reports ---------- */
+const SC_OFF=['5-1','6-2','4-2','6-3','Other'],SC_DEF=['Perimeter','Rotational','Middle-middle','Other'],SC_POS=['','S','OH','MB','OPP','L','DS'],SC_THR=['','Top threat','Threat','Weak'];
+const SC_F=[['offNotes','Offense','Who gets the ball, tempo, favorite plays, what they run out of system'],['setter','Setter','Dumps? Who does she set when the pass is tight, off the net, or in trouble?'],['sr','Serve receive','Formation, who passes, weak passers and seams'],['serving','Their servers','Tough servers, serve types, zones they hit'],['defNotes','Defense','Where they leave holes, tips, deep corners'],['blocking','Blocking','Size, who blocks well, swing or bunch, who is short']];
+const SC_PLAN=[['pServe','Our serving','Who and where we serve'],['pAttack','Our attack','Where to hit, shots that work, who to set'],['pBlock','Our block','Who to commit to, line or angle'],['pDefend','Our defense','Where to start, who to watch'],['pKeys','Three keys for the team','What every player needs to know']];
+const scoutOf=id=>(S.scout||{})[id];
+const normO=s=>String(s||'').toLowerCase().replace(/^(vs\.?|at|@)\s+/,'').replace(/^sample:\s*/,'').trim();
+const scoutFind=opp=>Object.values(S.scout||{}).find(r=>normO(r.opp)===normO(opp));
+const oppGames=opp=>events().filter(e=>isMatch(e)&&normO(e.opp)===normO(opp));
+function scoutOpps(){const m=new Map();events().filter(e=>isMatch(e)&&e.opp&&!e.sample).forEach(e=>{const k=normO(e.opp);if(!m.has(k))m.set(k,{opp:e.opp,next:null});const x=m.get(k);if(e.date>=TODAY&&(!x.next||e.date<x.next))x.next=e.date});
+  Object.values(S.scout||{}).forEach(r=>{const k=normO(r.opp);if(!m.has(k))m.set(k,{opp:r.opp,next:null})});
+  return [...m.values()].sort((a,b)=>(a.next||'9')<(b.next||'9')?-1:(a.next||'9')>(b.next||'9')?1:a.opp.localeCompare(b.opp))}
+function scoutNew(opp){const id=uid();S.scout[id]={id,opp:String(opp).replace(/^sample:\s*/i,'').slice(0,80),updated:TODAY,src:'',record:'',coach:'',off:'',def:'',players:[],rot:{},zones:[],notes:''};persist('scout/'+id);return id}
+const scChips=(fld,opts,cur)=>`<div class="chips">${opts.map(o=>`<button class="chip${cur===o?' on':''}" data-act="scSet" data-v="${esc(fld+'|'+o)}" aria-pressed="${cur===o}">${esc(o)}</button>`).join('')}</div>`;
+const scTA=(r,k,l,ph)=>`<label class="f small"><b>${esc(l)}</b><textarea data-sc="${k}" placeholder="${esc(ph)}">${esc(r[k]||'')}</textarea></label>`;
+function zoneSVG(sel){const Z=[[4,0,0],[3,1,0],[2,2,0],[5,0,1],[6,1,1],[1,2,1]];
+  return `<svg viewBox="0 0 300 210" class="zsvg" role="group" aria-label="Their court: tap zones to serve to"><rect x="1" y="1" width="298" height="208" fill="#e9dcc3" stroke="#12203a" stroke-width="2"/><line x1="0" y1="2" x2="300" y2="2" stroke="#12203a" stroke-width="5"/><text x="150" y="-2" font-size="0"></text>
+   ${Z.map(([z,c,r])=>{const on=sel.includes(z),y=r?70:1;return `<g data-act="scZone" data-v="${z}" style="cursor:pointer"><rect x="${1+c*99.3}" y="${y}" width="99.3" height="${r?139:69}" fill="${on?'#b3261e':'transparent'}" fill-opacity="${on?.75:0}" stroke="#12203a" stroke-opacity=".35"/><text x="${50+c*99.3}" y="${r?145:42}" text-anchor="middle" font-size="22" font-weight="700" fill="${on?'#fff':'#12203a'}">${z}</text></g>`}).join('')}
+   </svg>`}
+V.scout=function(){const L=scoutOpps(),r=scoutOf(ui.scSel);
+  let h=`<section class="card"><div class="row spread"><h2>Scouting reports</h2>${r?`<div class="row"><button class="sm" data-act="scWord">Download for Word</button><button class="sm ghost" data-act="scPrint">Print</button></div>`:''}</div>
+   <p class="muted">One report per opponent. Opponents on your schedule are listed here; tap one to start or open its report. Everything saves as you type.</p>
+   <div class="chips">${L.map(o=>{const x=scoutFind(o.opp);return `<button class="chip${r&&x&&x.id===r.id?' on':''}" data-act="scOpen" data-v="${esc(o.opp)}">${esc(o.opp)}${o.next?' · '+esc(fmtS(o.next)):''}${x?' ✓':''}</button>`}).join('')}</div>
+   <div class="row"><input type="text" id="sc_new" data-keep placeholder="Another opponent" aria-label="Opponent name"><button class="sm" data-act="scAdd">Start a report</button></div></section>`;
+  if(!r)return h+(L.length?'':`<section class="card"><p class="small muted">Add matches on the Schedule tab, or type an opponent above.</p></section>`);
+  const G=oppGames(r.opp);
+  h+=`<div class="hgrid"><section class="card"><div class="row spread"><h3>${esc(r.opp)}</h3><button class="sm ghost" data-act="scDel">Delete report</button></div>
+   ${G.length?`<p class="small muted">${G.map(g=>esc(fmtS(g.date)+' '+evName(g))).join(' · ')}</p>`:''}
+   <div class="grid2"><label class="f small">Their record<input type="text" data-sc="record" value="${esc(r.record||'')}" placeholder="12-4"></label><label class="f small">Scouted from<input type="text" data-sc="src" value="${esc(r.src||'')}" placeholder="Film vs. Lakeview, 10/2"></label></div>
+   <div class="q"><b>Their offense</b>${scChips('off',SC_OFF,r.off)}</div>
+   <div class="q"><b>Their defense</b>${scChips('def',SC_DEF,r.def)}</div>
+   ${SC_F.map(f=>scTA(r,...f)).join('')}
+   <h4>Players to know</h4>${r.players.map((p,i)=>`<div class="scp"><div class="scp-top"><label class="f small">#<input type="text" data-scp="${i}:num" value="${esc(p.num||'')}"></label><label class="f small">Name<input type="text" data-scp="${i}:name" value="${esc(p.name||'')}"></label><label class="f small">Pos<select data-scp="${i}:pos">${SC_POS.map(o=>`<option${p.pos===o?' selected':''}>${o}</option>`).join('')}</select></label><label class="f small">Rating<select data-scp="${i}:thr">${SC_THR.map(o=>`<option${p.thr===o?' selected':''}>${o}</option>`).join('')}</select></label><button class="sm ghost" data-act="scRmP" data-v="${i}" aria-label="Remove player">✕</button></div><label class="f small">Tendencies<textarea data-scp="${i}:notes" rows="2" placeholder="Hits line off a tight set, tips when blocked">${esc(p.notes||'')}</textarea></label></div>`).join('')}
+   <button class="sm" data-act="scAddP">Add a player</button>
+   <h4>Rotation by rotation</h4><p class="small muted">Rotation 1 = their setter serving (right back).</p>
+   <div class="grid2">${[1,2,3,4,5,6].map(n=>`<label class="f small"><b>Rotation ${n}</b><textarea data-scr="${n}" rows="2" placeholder="Who hits, who passes, weak spot">${esc((r.rot||{})[n]||'')}</textarea></label>`).join('')}</div>
+  </section><section class="card"><h3>Our game plan</h3>
+   <div class="q"><b>Serve to these zones</b>${zoneSVG(r.zones||[])}<p class="small muted">Their side of the net (net at the top). Tap a zone to mark it.</p></div>
+   ${SC_PLAN.map(f=>scTA(r,...f)).join('')}
+   ${scTA(r,'notes','Other notes','')}
+   <p class="small muted">Last updated ${esc(fmtS(r.updated||TODAY))}</p></section></div>`;
+  return h};
+function scoutHTML(r){const S2=(l,t)=>t?`<h4>${esc(l)}</h4><p>${esc(t).replace(/\n/g,'<br>')}</p>`:'';const G=oppGames(r.opp);
+  return `<div class="ph"><h2 class="ph-t">Scouting: ${esc(r.opp)}</h2><div class="ph-sub">${esc([S.program.team,G.map(g=>fmtS(g.date)).join(', '),r.record&&'Record '+r.record].filter(Boolean).join(' · '))}</div>
+   <p>${r.off?'<b>Offense:</b> '+esc(r.off)+'  ':''}${r.def?'<b>Defense:</b> '+esc(r.def):''}</p>
+   ${SC_F.map(f=>S2(f[1],r[f[0]])).join('')}
+   ${r.players.length?`<h4>Players to know</h4><table class="sct"><tr><th>#</th><th>Name</th><th>Pos</th><th>Rating</th><th>Tendencies</th></tr>${r.players.map(p=>`<tr><td>${esc(p.num||'')}</td><td>${esc(p.name||'')}</td><td>${esc(p.pos||'')}</td><td>${esc(p.thr||'')}</td><td>${esc(p.notes||'')}</td></tr>`).join('')}</table>`:''}
+   ${[1,2,3,4,5,6].some(n=>(r.rot||{})[n])?`<h4>Rotations</h4><table class="sct">${[1,2,3,4,5,6].filter(n=>r.rot[n]).map(n=>`<tr><td><b>R${n}</b></td><td>${esc(r.rot[n])}</td></tr>`).join('')}</table>`:''}
+   <h4>Our game plan</h4>${(r.zones||[]).length?`<p><b>Serve to zones:</b> ${r.zones.slice().sort().join(', ')}</p>`:''}
+   ${SC_PLAN.map(f=>S2(f[1],r[f[0]])).join('')}${S2('Other notes',r.notes)}${r.src?`<p class="small">Scouted from ${esc(r.src)}</p>`:''}</div>`}
+const SCT_CSS='.sct{border-collapse:collapse;width:100%;margin:4px 0}.sct td,.sct th{border:1px solid #bbc4d3;padding:4px 6px;text-align:left;vertical-align:top;font-size:13px}.sct th{background:#12203a;color:#fff}';
+document.head.insertAdjacentHTML('beforeend','<style>'+SCT_CSS+'.zsvg{width:100%;max-width:340px;display:block}.scp{border-top:1px solid var(--line);padding:8px 0}.scp-top{display:grid;grid-template-columns:4em minmax(0,1fr) 5.5em 7.5em auto;gap:8px;align-items:end}.scp-top input,.scp-top select{width:100%}</style>');
+function scoutDoc(r,D,b){const R=D.R,P=D.P,G=oppGames(r.opp);
+  b.push(P(R('Scouting: '+r.opp,{b:1,sz:40,c:'12203A'}),{after:0}));
+  b.push(P(R([S.program.team,G.map(g=>fmtS(g.date)).join(', '),r.record&&'Record '+r.record].filter(Boolean).join('  ·  '),{c:'56637B'}),{after:160}));
+  if(r.off||r.def)b.push(P((r.off?R('Offense: ',{b:1})+R(r.off+'    '):'')+(r.def?R('Defense: ',{b:1})+R(r.def):'')));
+  const sec=(l,t)=>{if(!t)return;b.push(P(R(l,{b:1,sz:26}),{before:160,keep:1}));String(t).split('\n').forEach(x=>b.push(P(R(x))))};
+  SC_F.forEach(f=>sec(f[1],r[f[0]]));
+  if(r.players.length){b.push(P(R('Players to know',{b:1,sz:26}),{before:200,keep:1}));
+    b.push(D.table([700,2000,900,1400,5200],[['#','Name','Pos','Rating','Tendencies'].map(h=>P(R(h,{b:1,c:'FFFFFF'}),{after:0}))].concat(r.players.map(p=>[p.num,p.name,p.pos,p.thr,p.notes].map(x=>P(R(x||''),{after:0})))),{head:1}))}
+  const rr=[1,2,3,4,5,6].filter(n=>(r.rot||{})[n]);if(rr.length){b.push(P(R('Rotations',{b:1,sz:26}),{before:200,keep:1}));b.push(D.table([1300,8900],rr.map(n=>[P(R('Rotation '+n,{b:1}),{after:0}),P(R(r.rot[n]),{after:0})])))}
+  b.push(P(R('Our game plan',{b:1,sz:30,c:'12203A'}),{before:240,keep:1}));
+  if((r.zones||[]).length)b.push(P(R('Serve to zones: ',{b:1})+R(r.zones.slice().sort().join(', '))));
+  SC_PLAN.forEach(f=>sec(f[1],r[f[0]]));sec('Other notes',r.notes);if(r.src)b.push(P(R('Scouted from '+r.src,{i:1,c:'56637B'}),{before:120}))}
+
+Object.assign(A,{
+  scOpen(v){const x=scoutFind(v);ui.scSel=x?x.id:scoutNew(v);render()},
+  scoutFor(v){const x=scoutFind(v);ui.scSel=x?x.id:scoutNew(v);go('scout')},
+  scAdd(){const el=document.getElementById('sc_new'),v=(el&&el.value||'').trim();if(!v){toast('Type the opponent first');return}el.value='';const x=scoutFind(v);ui.scSel=x?x.id:scoutNew(v);render()},
+  scSet(v){const r=scoutOf(ui.scSel);if(!r)return;const [k,o]=v.split('|');r[k]=r[k]===o?'':o;scSave(r);render()},
+  scZone(v){const r=scoutOf(ui.scSel);if(!r)return;const z=+v;r.zones=r.zones||[];r.zones=r.zones.includes(z)?r.zones.filter(x=>x!==z):r.zones.concat(z);scSave(r);render()},
+  scAddP(){const r=scoutOf(ui.scSel);if(!r)return;r.players.push({num:'',name:'',pos:'',thr:'',notes:''});scSave(r);render()},
+  scRmP(v){const r=scoutOf(ui.scSel);if(!r)return;r.players.splice(+v,1);scSave(r);render()},
+  scDel(){const r=scoutOf(ui.scSel);if(!r)return;if(ui.scDelAsk!==r.id){ui.scDelAsk=r.id;toast('Tap Delete report again to remove it for good.');return}delete S.scout[r.id];persist('scout/'+r.id);ui.scSel=null;render()},
+  async scWord(){const r=scoutOf(ui.scSel);if(!r)return;const D=newDoc(),b=[];scoutDoc(r,D,b);await saveFile(D.build(b),'Scouting - '+r.opp.replace(/[\\/:*?"<>|]/g,'')+'.docx')},
+  async scPrint(){const r=scoutOf(ui.scSel);if(r)await printOrSave('Scouting - '+r.opp,`<style>${SCT_CSS}</style>`+scoutHTML(r))}
+});
+function scSave(r){r.updated=TODAY;persist('scout/'+r.id)}
+document.addEventListener('change',e=>{const t=e.target,r=scoutOf(ui.scSel);if(!r)return;
+  if(t.dataset.sc){r[t.dataset.sc]=t.value;scSave(r);return}
+  if(t.dataset.scr){r.rot=r.rot||{};r.rot[t.dataset.scr]=t.value;scSave(r);return}
+  if(t.dataset.scp){const [i,k]=t.dataset.scp.split(':');if(r.players[+i]){r.players[+i][k]=t.value;scSave(r)}return}});
+
+/* ---------- Everything → one Word document ---------- */
+const EXP=[['program','Program and systems',1],['calendar','Season calendar: what to cover each practice',1],['plans','Practice plans (with drill diagrams)',0],['handouts','Player handouts and position handouts',1],['toolbox','Coaching toolbox: philosophy, cues, systems, season guide',1],['athletes','Athlete tip cards',1],['scout','Scouting reports',1],['video','Video review feedback',1],['drills','Drill bank (every drill, text only)',0]];
+function viewExport(){ui.exp=ui.exp||Object.fromEntries(EXP.map(x=>[x[0],!!x[2]]));
+  return `<section class="card"><h2>Everything in one Word document</h2><p class="muted">Pick what to include. You get one .docx you can open and edit in Word or Google Docs, with each part starting on a new page.</p>
+   <div class="stack">${EXP.map(x=>`<label class="ath-err"><input type="checkbox" data-exp="${x[0]}" ${ui.exp[x[0]]?'checked':''}><span>${esc(x[1])}${x[0]==='plans'?` <span class="small muted">(${Object.keys(S.plans).length} saved; slower)</span>`:x[0]==='drills'?` <span class="small muted">(${allDrills().filter(d=>!d.x).length} drills, long)</span>`:''}</span></label>`).join('')}</div>
+   ${ui.expBusy?`<p class="vbusy">${esc(ui.expBusy)}</p>`:'<button class="pri" data-act="expAll">Download for Word</button>'}</section>`}
+async function exportAll(){const D=newDoc(),R=D.R,P=D.P,b=[],on=k=>ui.exp[k];let first=true;
+  const part=(t)=>{if(!first)b.push(D.brk());first=false;b.push(P(R(t,{b:1,sz:44,c:'12203A'}),{after:120}))};
+  const H2=t=>b.push(P(R(t,{b:1,sz:28,c:'12203A'}),{before:200,after:60,keep:1}));
+  const li=t=>b.push(P(R('•  ')+R(t),{ind:300,after:20}));
+  const head=row=>row.map(h=>P(R(h,{b:1,c:'FFFFFF'}),{after:0})),cell=x=>P(R(x==null?'':String(x)),{after:0});
+  b.push(P(R((S.program.team||'Volleyball')+' coaching binder',{b:1,sz:52,c:'12203A'}),{after:40}));b.push(P(R('Created '+fmt(TODAY,{month:'long',day:'numeric',year:'numeric'}),{c:'56637B'}),{after:200}));first=false;
+  const stat=t=>{ui.expBusy=t;render()};
+  if(on('program')){part('Program and systems');PQ.forEach(q=>{const v=S.program[q.k];if(v==null||v===''||(Array.isArray(v)&&!v.length))return;b.push(P(R(q.q+'  ',{b:1})+R(Array.isArray(v)?v.join(', '):String(v))))});if(S.program.notes)b.push(P(R('Notes: ',{b:1})+R(S.program.notes)));
+    const ev=events().filter(e=>!e.sample);if(ev.length){H2('Schedule');b.push(D.table([1700,1300,4400,1300,1500],[head(['Date','Type','Event','Time','Location'])].concat(ev.map(e=>[fmtS(e.date),e.type,evName(e),e.time,e.loc].map(cell))),{head:1}))}}
+  if(on('calendar')){part('Season calendar');const m=projectSeason();const rows=[head(['Date','Day','What to cover'])];
+    Object.keys(m).sort().forEach(d=>{const x=m[d];if(x.type==='practice'||x.type==='tryout')rows.push([cell(fmtS(d)),cell(x.type==='tryout'?'Tryout':'Practice'),P((x.topics||[]).map(t=>R('• '+t.t)).join('<w:r><w:br/></w:r>'),{after:0})]);else if(x.type==='game')rows.push([cell(fmtS(d)),cell('Game'),P(R(evName(x.game),{b:1}),{after:0})])});
+    b.push(D.table([1700,1300,7200],rows,{head:1}))}
+  if(on('plans')){const ds=Object.keys(S.plans).sort();for(let i=0;i<ds.length;i++){stat('Adding practice plans… '+(i+1)+' of '+ds.length);if(i||!first)b.push(D.brk());first=false;await planDocx(S.plans[ds[i]],{D,b})}}
+  if(on('handouts')){stat('Adding handouts…');if(!first)b.push(D.brk());first=false;await handoutDocx('all',{D,b})}
+  if(on('toolbox')&&PACK){stat('Adding the toolbox…');part('Coaching toolbox: philosophy and practice');const Pr=PACK.principles||[];
+    [...new Set(Pr.map(p=>p.topic))].forEach(tp=>{H2(tp[0].toUpperCase()+tp.slice(1));Pr.filter(p=>p.topic===tp).forEach(p=>{b.push(P(R(p.title,{b:1}),{before:80,keep:1}));(p.points||[]).forEach(li)})});
+    part('Skills and cues');skillList().forEach(k=>{const S2=skillData(k);H2(SKN[k]);S2.cues.forEach(li);if(S2.errors.length)b.push(D.table([3400,4200,2600],[head(['What you see','The fix','Cue'])].concat(S2.errors.map(e=>[e.error,e.fix,e.cue].map(cell))),{head:1}))});
+    part('Systems');(PACK.systems||[]).forEach(s=>{H2(s.name);(s.points||[]).forEach(li);if((s.rotations||[]).length)b.push(D.table([2200,8000],s.rotations.map(r=>[P(R(r.rot,{b:1}),{after:0}),cell(r.note)])))});
+    part('Season guide');(PACK.guide||[]).forEach(g=>{H2(g.phase+' ('+g.label+')');if(g.why)b.push(P(R(g.why,{i:1,c:'56637B'})));g.items.forEach(i=>li((FOCUS[i.f]||i.f)+': '+i.t))});
+    if((PACK.plans||[]).length){part('GMS practice plans');PACK.plans.forEach(pl=>{H2(pl.title);b.push(P(R(pl.level||'',{c:'56637B'})));pl.blocks.forEach((x,i)=>b.push(P(R((i+1)+'. '+x.drill,{b:1})+R(' · '+x.min+' min'+(x.note?' · '+x.note:'')),{ind:200,after:20})))})}}
+  if(on('athletes')&&S.lineup.roster.length){part('Athlete tip cards');S.lineup.roster.forEach((pl,ix)=>{const a=ath(pl.id),posn=(POS.find(x=>x[0]===a.pos)||['',''])[1];if(ix)b.push(D.brk());
+    b.push(P(R(pl.name+(pl.num?' #'+pl.num:''),{b:1,sz:36,c:'12203A'}),{after:0}));if(posn)b.push(P(R(posn,{c:'B07800',b:1})));if(a.goal){H2('Goal');b.push(P(R(a.goal)))}
+    const picks=a.picks.map(k=>{const sk=k.split('_')[0];return Object.assign({sk},skillData(sk).errors.find(e=>e.k===k)||{})}).filter(e=>e.error);
+    if(picks.length){H2('What we are working on');picks.forEach(e=>{b.push(P(R((SKN[e.sk]||e.sk)+': '+e.error,{b:1}),{keep:1}));b.push(P(R(e.fix||'')+(e.cue?R('  Cue: “'+e.cue+'”',{b:1}):''),{ind:200}))})}
+    if((a.vtips||[]).length){H2('From video review');a.vtips.forEach(e=>{b.push(P(R((SKN[e.sk]||e.sk)+': '+e.issue,{b:1}),{keep:1}));b.push(P(R(e.fix||'')+(e.cue?R('  Cue: “'+e.cue+'”',{b:1}):''),{ind:200}))})}
+    const cs=(a.skills.length?a.skills:(POS_SK[a.pos]||[]).slice(0,2)).filter(k=>skillData(k).cues.length);if(cs.length){H2('Cues');cs.forEach(k=>{b.push(P(R(SKN[k],{b:1}),{keep:1}));skillData(k).cues.slice(0,4).forEach(li)})}
+    if(a.note){H2('From your coach');b.push(P(R(a.note)))}})}
+  if(on('scout')){const L=Object.values(S.scout||{}).sort((x,y)=>x.opp.localeCompare(y.opp));if(L.length){L.forEach((r,i)=>{if(!first)b.push(D.brk());first=false;scoutDoc(r,D,b)})}}
+  if(on('video')){const L=Object.values(S.videos||{}).filter(v=>v.fb||v.note).sort((x,y)=>x.at-y.at);if(L.length){part('Video review feedback');
+    S.lineup.roster.forEach(pl=>{const V2=L.filter(v=>v.pid===pl.id);if(!V2.length)return;H2(pl.name);V2.forEach(v=>{const f=v.fb||{};b.push(P(R(fmtS(v.date)+' · '+(SKN[v.skill]||v.skill),{b:1}),{before:100,keep:1}));
+      if(f.seen)b.push(P(R(f.seen)));(f.good||[]).forEach(x=>li('Doing well: '+x));(f.fixes||[]).forEach(x=>li('Fix: '+x.issue+'. '+x.fix+(x.cue?' Cue: “'+x.cue+'”':'')));if(f.focus)b.push(P(R('Next rep: ',{b:1})+R(f.focus)));if(v.note)b.push(P(R('Coach notes: ',{b:1})+R(v.note)))})})}}
+  if(on('drills')){stat('Adding the drill bank…');part('Drill bank');allDrills().filter(d=>!d.x).sort((x,y)=>x.n.localeCompare(y.n)).forEach(d=>{b.push(P(R(d.n,{b:1,sz:24})+R('  '+d.c.map(f=>FOCUS[f]||f).join(', ')+' · '+d.m+' min · '+d.p+'+ players',{c:'56637B',sz:18}),{before:140,keep:1}));if(d.w)b.push(P(R(d.w,{i:1}),{keep:1}));(d.b||d.h||[]).forEach(li);(d.tips||[]).forEach(t=>li('Tip: '+t));if(d.link)b.push(P(D.H(d.link,d.link)))})}
+  return D.build(b)}
+Object.assign(A,{async expAll(){if(!EXP.some(x=>ui.exp[x[0]])){toast('Pick at least one part.');return}try{stat0('Building the Word file…');const blob=await exportAll();ui.expBusy=null;render();await saveFile(blob,(S.program.team?S.program.team+' ':'')+'coaching binder.docx')}catch(e){ui.expBusy=null;render();toast('Could not build the Word file.')}}});
+function stat0(t){ui.expBusy=t;render()}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.exp){ui.exp[t.dataset.exp]=t.checked}});
+
+V.export=viewExport;
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='packfile'&&t.files&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(r.result);if(!p||!p.v)throw 0;localStorage.setItem(PACK_LS,JSON.stringify(p));toast('Toolbox loaded. Reloading…');setTimeout(()=>location.reload(),600)}catch(err){toast('That is not a toolbox file.')}};r.readAsText(t.files[0]);return}
   if(t.dataset.posarea){const H=posSet(ui.hpos||'setter');H.areas[t.dataset.posarea]=t.value.split('\n').map(x=>x.trim()).filter(Boolean);persist('handouts');softRender();return}
